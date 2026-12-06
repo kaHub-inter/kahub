@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>kahub.biz — ตลาดรวมแอปใช้ง่ายในชีวิตประจำวัน (199 บาท/แอป)</title>
+  <meta name="description" content="รวมแอปใช้ง่ายในชีวิตประจำวันสำหรับผู้สูงอายุ ติดตั้งลงมือถือได้ทั้ง iOS และ Android ราคาเดียว 199 บาท/แอป" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="kahub.biz" />
+  <link id="pwa-manifest-link" rel="manifest" href="/manifest.webmanifest" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="/icon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background-color: #fafaf7;
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .gold-frame {
+      background: linear-gradient(135deg, #fffdf5 0%, #fef6dc 100%);
+      border: 4px double #b45309;
+      box-shadow: inset 0 0 0 2px #fde68a, 0 10px 25px -5px rgba(180, 83, 9, 0.15);
+    }
+    .safe-bottom {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #tribute-print-area, #tribute-print-area * { visibility: visible; }
+      #tribute-print-area {
+        position: fixed;
+        inset: 0;
+        margin: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-teal-800 text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 text-teal-900 flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+          K
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base leading-tight truncate">kahub.biz</div>
+          <div class="text-xs text-teal-100 truncate">Marketplace รวมแอปใช้ง่าย • ติดตั้งได้</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-install-pwa" type="button" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>ติดตั้งแอป</span>
+        </button>
+        <button id="btn-user-menu" type="button" class="hidden w-10 h-10 rounded-xl bg-teal-700 hover:bg-teal-600 flex items-center justify-center transition" aria-label="บัญชีผู้ใช้">
+          <i data-lucide="user-check" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 py-4 pb-24"></main>
+
+    <!-- Bottom Navigation (shown after login & outside active mini-app) -->
+    <nav id="bottom-nav" class="hidden sticky bottom-0 z-30 bg-white border-t border-slate-200 px-3 pt-2 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-nav="store" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="store" class="w-5 h-5 mb-1"></i>
+          <span>ร้านแอป 199฿</span>
+        </button>
+        <button type="button" data-nav="myapps" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold transition relative">
+          <i data-lucide="layout-grid" class="w-5 h-5 mb-1"></i>
+          <span>แอปของฉัน</span>
+          <span id="myapps-badge" class="hidden absolute top-1 right-5 bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" data-nav="account" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="user" class="w-5 h-5 mb-1"></i>
+          <span>บัญชีของฉัน</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-box" class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90dvh] overflow-y-auto p-5"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full text-sm font-medium shadow-lg max-w-[90%] text-center"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PWA Manifest & Install Prompt Setup
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#0f766e"/>
+        <circle cx="256" cy="256" r="176" fill="#fef3c7"/>
+        <text x="256" y="305" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="180" fill="#0f766e">K</text>
+      </svg>`;
+      const iconDataUri = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+      const appleIconEl = document.getElementById('pwa-apple-icon');
+      if (appleIconEl) appleIconEl.href = iconDataUri;
+
+      const manifest = {
+        name: 'kahub.biz — แหล่งรวมแอปใช้ง่ายในชีวิตประจำวัน',
+        short_name: 'kahub.biz',
+        description: 'รวมแอปใช้ง่ายในชีวิตประจำวันสำหรับผู้สูงอายุ ไม่ต้องมีเซิร์ฟเวอร์',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#fafaf7',
+        theme_color: '#0f766e',
+        icons: [
+          { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {
+        // Ignore if Blob URL is restricted
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    })();
+
+    // =========================================================================
+    // 2. App Catalog (5 Standalone Daily-Life Apps @ 199 THB)
+    // =========================================================================
+    const APP_CATALOG = [
+      {
+        id: 'cert-album',
+        name: 'สมุดใบประกาศแห่งความภาคภูมิใจ',
+        shortName: 'สมุดใบประกาศฯ',
+        price: 199,
+        badge: 'ยอดนิยมสำหรับผู้ใหญ่',
+        icon: 'award',
+        colorBg: 'bg-amber-100',
+        colorText: 'text-amber-800',
+        border: 'border-amber-300',
+        tagline: 'เก็บใบประกาศครูสมาธิ หลวงพ่อวิริยังค์ และธรรมศึกษา ไว้ชื่นชมและแชร์ให้ลูกหลาน',
+        features: [
+          'รองรับหลักสูตรครูสมาธิ วิทันตสาสมาธิ อุตมสาสมาธิ สมาธิชั้นสูง ญาณสาสมาธิ อาจาริยสาสมาธิ',
+          'บันทึกใบประกาศธรรมศึกษา ตรี-โท-เอก และนักธรรม',
+          'อัปโหลดรูปใบประกาศจริง + เปิดโหมดกรอบทองสวยๆ ไว้อ่านชื่นชม'
+        ]
+      },
+      {
+        id: 'meditation-tracker',
+        name: 'บันทึกสวดมนต์ & นั่งสมาธิประจำวัน',
+        shortName: 'สวดมนต์-สมาธิ',
+        price: 199,
+        badge: 'ฝึกจิตทุกวัน',
+        icon: 'sparkles',
+        colorBg: 'bg-teal-100',
+        colorText: 'text-teal-800',
+        border: 'border-teal-300',
+        tagline: 'จับเวลาเดินจงกรม-นั่งสมาธิ พร้อมเสียงระฆังนุ่มนวล และเช็กอินทำวัตรเช้า-เย็น',
+        features: [
+          'ตัวจับเวลาสมาธิ 5 / 15 / 30 นาที ตัวเลขใหญ่ อ่านชัด',
+          'เสียงระฆังสังเคราะห์นุ่มนวลเมื่อครบเวลา (เปิด-ปิดเสียงได้)',
+          'บันทึกสถิติสะสมนาทีสมาธิและสวดมนต์รายวัน'
+        ]
+      },
+      {
+        id: 'meds-reminder',
+        name: 'เตือนกินยา & นัดพบแพทย์',
+        shortName: 'กินยา & นัดหมอ',
+        price: 199,
+        badge: 'ดูแลสุขภาพ',
+        icon: 'pill',
+        colorBg: 'bg-rose-100',
+        colorText: 'text-rose-800',
+        border: 'border-rose-300',
+        tagline: 'เช็กรายการยา เช้า-กลางวัน-เย็น-ก่อนนอน ไม่ลืมกินยา ไม่พลาดวันนัดหมอ',
+        features: [
+          'ปุ่มติ๊ก "กินแล้ว" ขนาดใหญ่ แยกตามมื้ออาหาร',
+          'เพิ่ม-ลบชื่อยาและขนาดรับประทานได้เอง',
+          'สมุดบันทึกวันนัดหมายแพทย์และชื่อโรงพยาบาล'
+        ]
+      },
+      {
+        id: 'expense-book',
+        name: 'สมุดรายรับ-รายจ่ายฉบับผู้ใหญ่',
+        shortName: 'รายรับ-รายจ่าย',
+        price: 199,
+        badge: 'ใช้ง่ายปุ่มใหญ่',
+        icon: 'wallet',
+        colorBg: 'bg-emerald-100',
+        colorText: 'text-emerald-800',
+        border: 'border-emerald-300',
+        tagline: 'จดรับ-จ่ายใน 2 แตะ ไม่ต้องคำนวณเอง ดูยอดคงเหลือชัดเจนสบายตา',
+        features: [
+          'ปุ่ม + รายรับ และ - รายจ่าย แยกสีชัดเจน',
+          'หมวดหมู่คุ้นเคย: ทำบุญ ค่าอาหาร ค่ายา ค่าเดินทาง',
+          'สรุปยอดรวมอัตโนมัติ เก็บข้อมูลในมือถือ 100%'
+        ]
+      },
+      {
+        id: 'quick-dial',
+        name: 'สมุดเบอร์โทรฉุกเฉิน & ลูกหลาน',
+        shortName: 'เบอร์ฉุกเฉิน',
+        price: 199,
+        badge: 'อุ่นใจทุกเวลา',
+        icon: 'phone-call',
+        colorBg: 'bg-sky-100',
+        colorText: 'text-sky-800',
+        border: 'border-sky-300',
+        tagline: 'รวมเบอร์ลูกหลาน หมอประจำตัว และสายด่วน 1669 / 191 กดโทรออกได้ทันที',
+        features: [
+          'ปุ่มโทรออกขนาดใหญ่พิเศษ ลดความผิดพลาด',
+          'มีเบอร์ฉุกเฉินสำคัญของไทยครบ (1669, 191, 199)',
+          'เพิ่มเบอร์ลูกหลานพร้อมความสัมพันธ์ได้ไม่จำกัด'
+        ]
+      }
+    ];
+
+    const CERTIFICATE_PRESETS = [
+      'หลักสูตรครูสมาธิ — สถาบันพลังจิตตานุภาพ (หลวงพ่อวิริยังค์ สิรินฺธโร)',
+      'หลักสูตรวิทันตสาสมาธิ — สถาบันพลังจิตตานุภาพ',
+      'หลักสูตรอุตมสาสมาธิ (21 วัน) — สถาบันพลังจิตตานุภาพ',
+      'หลักสูตรสมาธิชั้นสูง (44 วัน) — สถาบันพลังจิตตานุภาพ',
+      'หลักสูตรญาณสาสมาธิ (20 วัน) — สถาบันพลังจิตตานุภาพ',
+      'หลักสูตรอาจาริยสาสมาธิ — สถาบันพลังจิตตานุภาพ',
+      'ธรรมศึกษาชั้นตรี — สำนักงานแม่กองธรรมสนามหลวง',
+      'ธรรมศึกษาชั้นโท — สำนักงานแม่กองธรรมสนามหลวง',
+      'ธรรมศึกษาชั้นเอก — สำนักงานแม่กองธรรมสนามหลวง',
+      'นักธรรมชั้นตรี / โท / เอก',
+      'หลักสูตรอื่นๆ (ระบุเอง)'
+    ];
+
+    // =========================================================================
+    // 3. Local Storage Persistence (Safe try/catch, zero server needed)
+    // =========================================================================
+    const STORAGE_KEY = 'kahub_pwa_state_v1';
+
+    function defaultState() {
+      return {
+        user: null,
+        unlockedApps: [],
+        activeTab: 'store',
+        activeMiniApp: null,
+        certificates: [
+          {
+            id: 'cert-1',
+            course: 'หลักสูตรครูสมาธิ — สถาบันพลังจิตตานุภาพ (หลวงพ่อวิริยังค์ สิรินฺธโร)',
+            recipient: 'คุณสมศรี สุขใจ',
+            batchYear: 'รุ่นที่ 45 / พ.ศ. 2566',
+            branch: 'วัดธรรมมงคล สุขุมวิท 101',
+            note: 'สำเร็จการเดินจงกรม นั่งสมาธิ และสอบภาคปฏิบัติครบถ้วน ใจสงบและมีความสุขมาก',
+            imageData: ''
+          },
+          {
+            id: 'cert-2',
+            course: 'ธรรมศึกษาชั้นเอก — สำนักงานแม่กองธรรมสนามหลวง',
+            recipient: 'คุณสมศรี สุขใจ',
+            batchYear: 'พ.ศ. 2567',
+            branch: 'สนามสอบวัดใกล้บ้าน กรุงเทพฯ',
+            note: 'ตั้งใจอ่านหนังสือทบทวนธรรมะจนสอบผ่านระดับชั้นเอก เป็นความภูมิใจที่สุดในวัยเกษียณ',
+            imageData: ''
+          }
+        ],
+        meditation: {
+          totalMinutes: 120,
+          streakDays: 5,
+          soundEnabled: true,
+          checklist: {
+            morningChant: true,
+            walking: false,
+            sitting: false,
+            eveningChant: false
+          },
+          logs: [
+            { id: 'ml-1', label: 'นั่งสมาธิช่วงเช้า', minutes: 30, date: 'วันนี้ 06:30' }
+          ]
+        },
+        meds: {
+          items: [
+            { id: 'm-1', name: 'ยาลดความดัน (หลังอาหารเช้า)', slot: 'เช้า', taken: true },
+            { id: 'm-2', name: 'วิตามินบีรวม', slot: 'กลางวัน', taken: false },
+            { id: 'm-3', name: 'ยาบำรุงกระดูก แคลเซียม', slot: 'ก่อนนอน', taken: false }
+          ],
+          appointments: [
+            { id: 'ap-1', doctor: 'คลินิกอายุรกรรม รพ.ใกล้บ้าน', date: '18 ธ.ค. 2569 เวลา 09:00 น.', note: 'งดน้ำและอาหารหลังเที่ยงคืน' }
+          ]
+        },
+        expenses: [
+          { id: 'ex-1', type: 'income', amount: 3000, category: 'ลูกหลานให้', note: 'เงินขวัญถุงประจำเดือน', date: 'วันนี้' },
+          { id: 'ex-2', type: 'expense', amount: 120, category: 'ทำบุญ', note: 'ใส่บาตรตอนเช้า', date: 'วันนี้' },
+          { id: 'ex-3', type: 'expense', amount: 185, category: 'ค่าอาหาร', note: 'ซื้อกับข้าวและผลไม้', date: 'วันนี้' }
+        ],
+        contacts: [
+          { id: 'c-1', name: 'น้องนัท (ลูกสาว)', relation: 'ครอบครัว', phone: '081-234-5678', isEmergency: false },
+          { id: 'c-2', name: 'พี่เอก (ลูกชาย)', relation: 'ครอบครัว', phone: '089-876-5432', isEmergency: false },
+          { id: 'c-3', name: 'เจ็บป่วยฉุกเฉิน (สพฉ.)', relation: 'สายด่วนการแพทย์ 24 ชม.', phone: '1669', isEmergency: true },
+          { id: 'c-4', name: 'แจ้งเหตุด่วนเหตุร้าย', relation: 'ตำรวจ 24 ชม.', phone: '191', isEmergency: true },
+          { id: 'c-5', name: 'แจ้งเหตุเพลิงไหม้', relation: 'ดับเพลิง', phone: '199', isEmergency: true }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    let state = loadState();
+
+    // =========================================================================
+    // 4. Timer & Audio Helpers (for Meditation Mini-App)
+    // =========================================================================
+    let timerState = {
+      totalSec: 15 * 60,
+      remainingSec: 15 * 60,
+      running: false,
+      intervalId: null
+    };
+
+    function playBellSound() {
+      if (!state.meditation.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 2.5);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 2.9);
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function stopTimerInterval() {
+      if (timerState.intervalId !== null) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+      timerState.running = false;
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 5. UI Helpers: Toast, Modals, Safe Text
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      if (!overlay || !box) return;
+      box.innerHTML = html;
+      overlay.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('คัดลอกข้อความเรียบร้อยแล้ว');
+        }).catch(() => {
+          fallbackExecCopy(text);
+        });
+      } else {
+        fallbackExecCopy(text);
+      }
+    }
+
+    function fallbackExecCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกข้อความเรียบร้อยแล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 6. PWA Install Modal (iOS & Android)
+    // =========================================================================
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('ติดตั้งแอปลงหน้าจอโฮมสำเร็จแล้ว!');
+          return;
+        }
+      }
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold text-teal-900">ติดตั้ง kahub.biz ลงมือถือ</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            ใช้งานเหมือนแอปจริง (PWA) เต็มหน้าจอ ไม่เปลืองพื้นที่เครื่อง ข้อมูลเก็บในมือถือของคุณเอง
+          </p>
+          <div class="p-4 rounded-2xl border ${isIOS ? 'border-teal-400 bg-teal-50/70' : 'border-slate-200 bg-slate-50'} space-y-2">
+            <div class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-lucide="smartphone" class="w-5 h-5 text-teal-700"></i>
+              <span>สำหรับ iPhone / iPad (Safari)</span>
+            </div>
+            <ol class="text-sm text-slate-700 space-y-1.5 list-decimal list-inside">
+              <li>เปิดเว็บนี้ในเบราว์เซอร์ <strong>Safari</strong></li>
+              <li>แตะปุ่ม <strong>แชร์ (Share)</strong> รูปสี่เหลี่ยมมีลูกศรชี้ขึ้นด้านล่าง</li>
+              <li>เลื่อนลงแล้วเลือก <strong>“เพิ่มไปยังหน้าจอโฮม” (Add to Home Screen)</strong></li>
+              <li>กด <strong>“เพิ่ม” (Add)</strong> แอปจะขึ้นบนหน้าจอมือถือทันที</li>
+            </ol>
+          </div>
+          <div class="p-4 rounded-2xl border ${!isIOS ? 'border-teal-400 bg-teal-50/70' : 'border-slate-200 bg-slate-50'} space-y-2">
+            <div class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-lucide="tablet-smartphone" class="w-5 h-5 text-teal-700"></i>
+              <span>สำหรับ Android (Chrome)</span>
+            </div>
+            <ol class="text-sm text-slate-700 space-y-1.5 list-decimal list-inside">
+              <li>เปิดเว็บนี้ในเบราว์เซอร์ <strong>Chrome</strong></li>
+              <li>แตะจุด 3 จุด <strong>⋮</strong> มุมขวาบน</li>
+              <li>เลือก <strong>“ติดตั้งแอป” (Install app)</strong> หรือ <strong>“เพิ่มลงในหน้าจอหลัก”</strong></li>
+            </ol>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-full py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-base">
+            เข้าใจแล้ว
+          </button>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7. Render Views: Login Gate, Store, My Apps, Account
+    // =========================================================================
+    function render() {
+      const main = document.getElementById('main-content');
+      const nav = document.getElementById('bottom-nav');
+      const userBtn = document.getElementById('btn-user-menu');
+      const badge = document.getElementById('myapps-badge');
+
+      if (!state.user) {
+        nav.classList.add('hidden');
+        userBtn.classList.add('hidden');
+        renderLoginView(main);
+      } else if (state.activeMiniApp) {
+        nav.classList.add('hidden');
+        userBtn.classList.remove('hidden');
+        renderMiniAppView(main, state.activeMiniApp);
+      } else {
+        nav.classList.remove('hidden');
+        userBtn.classList.remove('hidden');
+        if (state.unlockedApps.length > 0) {
+          badge.textContent = String(state.unlockedApps.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+        updateNavHighlight();
+        if (state.activeTab === 'store') renderStoreView(main);
+        else if (state.activeTab === 'myapps') renderMyAppsView(main);
+        else renderAccountView(main);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const key = btn.getAttribute('data-nav');
+        if (key === state.activeTab) {
+          btn.classList.add('bg-teal-50', 'text-teal-800');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('bg-teal-50', 'text-teal-800');
+          btn.classList.add('text-slate-500');
+        }
+      });
+    }
+
+    function renderLoginView(container) {
+      container.innerHTML = `
+        <div class="space-y-5 py-2">
+          <div class="rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-700 text-white p-6 shadow-lg">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-300 text-slate-900 text-xs font-bold mb-3">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>PWA ติดตั้งได้ทั้ง iOS & Android</span>
+            </div>
+            <h1 class="text-2xl font-bold leading-snug mb-2">
+              ยินดีต้อนรับสู่ kahub.biz
+            </h1>
+            <p class="text-teal-50 text-base leading-relaxed">
+              แหล่งรวมแอป (Marketplace) ใช้ง่ายในชีวิตประจำวัน ซื้อครั้งเดียว <strong>199 บาท/แอป</strong> ไม่ต้องมีเซิร์ฟเวอร์ ข้อมูลปลอดภัยอยู่ในเครื่องคุณเอง
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">เข้าสู่ระบบก่อนดาวน์โหลดแอป</h2>
+              <p class="text-sm text-slate-500 mt-1">เพื่อเก็บประวัติแอปที่คุณซื้อและใช้งานบนมือถือเครื่องนี้</p>
+            </div>
+
+            <form id="login-form" class="space-y-3.5">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อที่ต้องการให้เรียก</label>
+                <input id="login-name" type="text" required placeholder="เช่น คุณสมศรี" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">เบอร์มือถือ หรือ อีเมล</label>
+                <input id="login-phone" type="text" required placeholder="เช่น 081-234-5678" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">รหัสผ่าน 4 หลัก (จำง่าย)</label>
+                <input id="login-pin" type="password" inputmode="numeric" maxlength="6" required placeholder="••••" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-teal-600" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-lg shadow-md transition active:scale-98">
+                เข้าสู่ระบบและเลือกแอป
+              </button>
+            </form>
+
+            <div class="relative flex items-center py-1">
+              <div class="flex-grow border-t border-slate-200"></div>
+              <span class="px-3 text-xs font-medium text-slate-400">หรือ</span>
+              <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <button id="btn-demo-login" type="button" class="w-full py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-base border border-amber-300 flex items-center justify-center gap-2 transition active:scale-98">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+              <span>ทดลองเข้าใช้งานทันที (คุณสมศรี)</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-sm font-bold text-slate-800 mb-2">ตัวอย่าง 5 แอปที่มีให้เลือกใช้งาน:</div>
+            <div class="space-y-2">
+              ${APP_CATALOG.map((app) => `
+                <div class="flex items-center justify-between text-sm py-1.5 border-b border-slate-100 last:border-none">
+                  <span class="font-medium text-slate-700 truncate pr-2">• ${escapeHtml(app.shortName)}</span>
+                  <span class="text-teal-700 font-bold shrink-0">${app.price} ฿</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('login-name').value.trim();
+        const phone = document.getElementById('login-phone').value.trim();
+        const pin = document.getElementById('login-pin').value.trim();
+        if (!name || !phone || !pin) return;
+        state.user = { name, phone, pin };
+        saveState();
+        showToast(`ยินดีต้อนรับ ${name}`);
+        render();
+      });
+
+      document.getElementById('btn-demo-login').addEventListener('click', () => {
+        state.user = { name: 'คุณสมศรี สุขใจ', phone: '081-234-5678', pin: '1234' };
+        saveState();
+        showToast('เข้าสู่ระบบทดลองใช้งานเรียบร้อย');
+        render();
+      });
+    }
+
+    function renderStoreView(container) {
+      const unlockedCount = state.unlockedApps.length;
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-xs flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500">สวัสดีคุณ</div>
+              <div class="text-lg font-bold text-slate-900 truncate">${escapeHtml(state.user.name)}</div>
+              <div class="text-xs text-teal-700 font-medium mt-0.5">ปลดล็อกแล้ว ${unlockedCount} / ${APP_CATALOG.length} แอป</div>
+            </div>
+            <button id="btn-unlock-all-demo" type="button" class="px-3.5 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs shrink-0 border border-amber-300">
+              ปลดล็อกทดลองทุกแอป
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-lg font-bold text-slate-900">เลือกแอปที่ต้องการ (199 บาท/แอป)</h2>
+          </div>
+
+          <div class="space-y-4">
+            ${APP_CATALOG.map((app) => {
+              const isOwned = state.unlockedApps.includes(app.id);
+              return `
+                <article class="bg-white rounded-3xl border ${app.border} p-5 shadow-sm space-y-3">
+                  <div class="flex items-start gap-3.5">
+                    <div class="w-14 h-14 rounded-2xl ${app.colorBg} ${app.colorText} flex items-center justify-center shrink-0">
+                      <i data-lucide="${app.icon}" class="w-7 h-7"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${app.colorBg} ${app.colorText} mb-1">
+                        ${escapeHtml(app.badge)}
+                      </span>
+                      <h3 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(app.name)}</h3>
+                    </div>
+                  </div>
+                  <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(app.tagline)}</p>
+                  <ul class="space-y-1.5 text-sm text-slate-700 bg-slate-50 rounded-2xl p-3">
+                    ${app.features.map((f) => `
+                      <li class="flex items-start gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
+                        <span>${escapeHtml(f)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                  <div class="pt-1 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs text-slate-500">ซื้อครั้งเดียว ใช้ตลอดชีพ</div>
+                      <div class="text-xl font-extrabold text-teal-800">${app.price} บาท</div>
+                    </div>
+                    ${isOwned ? `
+                      <button type="button" onclick="openMiniApp('${app.id}')" class="px-5 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-base flex items-center gap-2 shadow-sm active:scale-95">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>เปิดใช้งาน</span>
+                      </button>
+                    ` : `
+                      <button type="button" onclick="openCheckoutModal('${app.id}')" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base flex items-center gap-2 shadow-sm active:scale-95">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>ซื้อและดาวน์โหลด</span>
+                      </button>
+                    `}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-unlock-all-demo').addEventListener('click', () => {
+        state.unlockedApps = APP_CATALOG.map((a) => a.id);
+        saveState();
+        showToast('ปลดล็อกทั้ง 5 แอปสำหรับทดลองใช้งานแล้ว!');
+        render();
+      });
+    }
+
+    function openCheckoutModal(appId) {
+      const app = APP_CATALOG.find((a) => a.id === appId);
+      if (!app) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold text-slate-900">ชำระเงินเพื่อดาวน์โหลดแอป</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl ${app.colorBg} ${app.colorText} flex items-center justify-center shrink-0">
+              <i data-lucide="${app.icon}" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900">${escapeHtml(app.name)}</div>
+              <div class="text-sm text-teal-700 font-bold">ราคา ${app.price} บาท (ไม่มีรายเดือน)</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/50 text-center space-y-2">
+            <div class="text-sm font-bold text-sky-900">PromptPay QR (จำลองสำหรับการทดสอบ)</div>
+            <div class="w-32 h-32 mx-auto bg-white rounded-2xl border border-slate-200 flex items-center justify-center shadow-xs">
+              <i data-lucide="qr-code" class="w-24 h-24 text-slate-800"></i>
+            </div>
+            <div class="text-xs text-slate-600">บัญชี: kahub.biz • ยอดชำระ ${app.price}.00 บาท</div>
+          </div>
+          <button type="button" onclick="confirmPurchase('${app.id}')" class="w-full py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-lg shadow-md">
+            ยืนยันชำระเงิน & ติดตั้งแอป
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmPurchase(appId) {
+      if (!state.unlockedApps.includes(appId)) {
+        state.unlockedApps.push(appId);
+        saveState();
+      }
+      closeModal();
+      showToast('ดาวน์โหลดเข้า "แอปของฉัน" เรียบร้อย!');
+      state.activeTab = 'myapps';
+      render();
+    }
+
+    function renderMyAppsView(container) {
+      const owned = APP_CATALOG.filter((a) => state.unlockedApps.includes(a.id));
+      if (owned.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-4 my-6">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
+              <i data-lucide="folder-open" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">ยังไม่มีแอปที่ดาวน์โหลด</h2>
+            <p class="text-sm text-slate-600">ไปที่แท็บ "ร้านแอป 199฿" เพื่อเลือกซื้อหรือกดปลดล็อกทดลองใช้งานได้เลย</p>
+            <button type="button" onclick="switchTab('store')" class="px-6 py-3 rounded-2xl bg-teal-700 text-white font-bold text-base">
+              ไปหน้าร้านแอป
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-slate-900">แอปของฉัน (${owned.length})</h2>
+            <button type="button" onclick="handleInstallClick()" class="text-xs font-bold text-teal-700 underline">
+              วิธีวางไอคอนบนหน้าจอมือถือ
+            </button>
+          </div>
+          <div class="grid grid-cols-1 gap-3">
+            ${owned.map((app) => `
+              <button type="button" onclick="openMiniApp('${app.id}')" class="w-full text-left bg-white hover:bg-teal-50/40 rounded-3xl border border-slate-200 p-4 shadow-xs flex items-center gap-4 transition active:scale-98">
+                <div class="w-14 h-14 rounded-2xl ${app.colorBg} ${app.colorText} flex items-center justify-center shrink-0">
+                  <i data-lucide="${app.icon}" class="w-7 h-7"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-bold text-lg text-slate-900 truncate">${escapeHtml(app.shortName)}</div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHtml(app.tagline)}</div>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold shrink-0">
+                  เปิด
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAccountView(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-2xl">
+                ${escapeHtml(state.user.name.charAt(0) || 'ส')}
+              </div>
+              <div>
+                <div class="text-xl font-bold text-slate-900">${escapeHtml(state.user.name)}</div>
+                <div class="text-sm text-slate-500">${escapeHtml(state.user.phone)}</div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-teal-50 border border-teal-200 text-sm text-teal-900">
+              ข้อมูลทุกแอปถูกบันทึกไว้ในมือถือเครื่องนี้โดยตรง ไม่ส่งขึ้นเซิร์ฟเวอร์ภายนอก
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 space-y-2">
+            <button type="button" onclick="handleInstallClick()" class="w-full py-3 px-4 rounded-2xl hover:bg-slate-50 flex items-center justify-between text-left font-semibold text-slate-800">
+              <span class="flex items-center gap-2.5"><i data-lucide="smartphone" class="w-5 h-5 text-teal-700"></i> วิธีติดตั้ง PWA ลง iOS / Android</span>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+            </button>
+            <button type="button" onclick="logoutUser()" class="w-full py-3 px-4 rounded-2xl hover:bg-rose-50 flex items-center justify-between text-left font-semibold text-rose-700">
+              <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-5 h-5"></i> ออกจากระบบ (ข้อมูลยังอยู่)</span>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-rose-400"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.activeMiniApp = null;
+      stopTimerInterval();
+      saveState();
+      render();
+    }
+
+    function openMiniApp(appId) {
+      state.activeMiniApp = appId;
+      saveState();
+      render();
+    }
+
+    function exitMiniApp() {
+      stopTimerInterval();
+      state.activeMiniApp = null;
+      saveState();
+      render();
+    }
+
+    function logoutUser() {
+      stopTimerInterval();
+      state.user = null;
+      state.activeMiniApp = null;
+      saveState();
+      showToast('ออกจากระบบแล้ว');
+      render();
+    }
+
+    // =========================================================================
+    // 8. Mini-App Router & Implementations
+    // =========================================================================
+    function renderMiniAppView(container, appId) {
+      const app = APP_CATALOG.find((a) => a.id === appId);
+      const headerHtml = `
+        <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+          <button type="button" onclick="exitMiniApp()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-sm flex items-center gap-1.5 shadow-2xs active:scale-95">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>กลับหน้าหลัก</span>
+          </button>
+          <div class="font-bold text-base text-teal-900 truncate">${escapeHtml(app ? app.shortName : '')}</div>
+        </div>
+      `;
+
+      if (appId === 'cert-album') renderCertAlbumApp(container, headerHtml);
+      else if (appId === 'meditation-tracker') renderMeditationApp(container, headerHtml);
+      else if (appId === 'meds-reminder') renderMedsApp(container, headerHtml);
+      else if (appId === 'expense-book') renderExpenseApp(container, headerHtml);
+      else if (appId === 'quick-dial') renderQuickDialApp(container, headerHtml);
+    }
+
+    // --- MINI-APP 1: Certificate & Dharma Pride Album ---
+    function renderCertAlbumApp(container, headerHtml) {
+      container.innerHTML = `
+        ${headerHtml}
+        <div class="space-y-4">
+          <div class="gold-frame rounded-3xl p-5 text-center space-y-2">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-600 text-white shadow-sm">
+              <i data-lucide="award" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-xl font-bold text-amber-950">สมุดเกียรติบัตรแห่งความภาคภูมิใจ</h2>
+            <p class="text-sm text-amber-900">
+              บันทึกใบประกาศหลักสูตรสมาธิ หลวงพ่อวิริยังค์ สิรินฺธโร และใบประกาศธรรมศึกษาไว้ชื่นชมได้ตลอดเวลา
+            </p>
+            <div class="pt-1">
+              <button type="button" onclick="openAddCertModal()" class="w-full py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-base flex items-center justify-center gap-2 shadow-md">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>+ เพิ่มใบประกาศนียบัตรใหม่</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="text-sm font-bold text-slate-700 px-1">
+            ใบประกาศของคุณ (${state.certificates.length} ฉบับ)
+          </div>
+
+          <div class="space-y-3.5">
+            ${state.certificates.map((cert) => `
+              <div class="bg-white rounded-3xl border border-amber-200 p-4 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold mb-1">
+                      ${escapeHtml(cert.batchYear)}
+                    </span>
+                    <h3 class="text-lg font-bold text-slate-900 leading-snug">${escapeHtml(cert.course)}</h3>
+                  </div>
+                </div>
+                <div class="text-sm text-slate-700 space-y-1">
+                  <div><strong>ผู้สำเร็จหลักสูตร:</strong> ${escapeHtml(cert.recipient)}</div>
+                  <div><strong>สถานที่ / สาขา:</strong> ${escapeHtml(cert.branch)}</div>
+                  ${cert.note ? `<div class="p-2.5 rounded-xl bg-amber-50/60 text-amber-950 italic mt-1">“${escapeHtml(cert.note)}”</div>` : ''}
+                </div>
+                ${cert.imageData ? `<img src="${cert.imageData}" alt="ภาพใบประกาศ" class="w-full rounded-2xl border border-amber-200 max-h-56 object-cover" />` : ''}
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" onclick="openTributeModal('${cert.id}')" class="flex-1 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    <span>เปิดดูกรอบทองชื่นชม</span>
+                  </button>
+                  <button type="button" onclick="deleteCertificate('${cert.id}')" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddCertModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold text-slate-900">เพิ่มใบประกาศนียบัตร</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <form id="add-cert-form" class="space-y-3">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">เลือกหลักสูตร</label>
+              <select id="cert-course-select" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-sm bg-white">
+                ${CERTIFICATE_PRESETS.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div id="cert-custom-wrap" class="hidden">
+              <label class="block text-sm font-semibold text-slate-700 mb-1">ระบุชื่อหลักสูตรเอง</label>
+              <input id="cert-custom-name" type="text" placeholder="เช่น หลักสูตรชินสาสมาธิ" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อ-นามสกุลบนใบประกาศ</label>
+              <input id="cert-recipient" type="text" required value="${escapeHtml(state.user.name)}" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">รุ่น / ปี พ.ศ.</label>
+                <input id="cert-year" type="text" required placeholder="เช่น รุ่น 46 / 2568" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">สาขา / วัด</label>
+                <input id="cert-branch" type="text" required placeholder="เช่น วัดธรรมมงคล" class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">บันทึกความภาคภูมิใจ</label>
+              <textarea id="cert-note" rows="2" placeholder="ความประทับใจในการเรียนหลักสูตรนี้..." class="w-full px-3.5 py-3 rounded-2xl border border-slate-300 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1">แนบรูปถ่ายใบประกาศ (ถ้ามี)</label>
+              <input id="cert-photo" type="file" accept="image/*" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-amber-100 file:text-amber-900 file:font-semibold" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-base">
+              บันทึกใบประกาศ
+            </button>
+          </form>
+        </div>
+      `);
+
+      const sel = document.getElementById('cert-course-select');
+      const customWrap = document.getElementById('cert-custom-wrap');
+      sel.addEventListener('change', () => {
+        if (sel.value.includes('ระบุเอง')) customWrap.classList.remove('hidden');
+        else customWrap.classList.add('hidden');
+      });
+
+      document.getElementById('add-cert-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        let course = sel.value;
+        if (course.includes('ระบุเอง')) {
+          const custom = document.getElementById('cert-custom-name').value.trim();
+          course = custom || 'หลักสูตรอบรมธรรมะและสมาธิ';
+        }
+        const recipient = document.getElementById('cert-recipient').value.trim();
+        const batchYear = document.getElementById('cert-year').value.trim();
+        const branch = document.getElementById('cert-branch').value.trim();
+        const note = document.getElementById('cert-note').value.trim();
+        const fileInput = document.getElementById('cert-photo');
+        const file = fileInput.files && fileInput.files[0];
+
+        const finalizeSave = (imageData) => {
+          state.certificates.unshift({
+            id: 'cert-' + Date.now(),
+            course,
+            recipient,
+            batchYear,
+            branch,
+            note,
+            imageData: imageData || ''
+          });
+          saveState();
+          closeModal();
+          showToast('บันทึกใบประกาศเรียบร้อยแล้ว');
+          render();
+        };
+
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => finalizeSave(reader.result);
+          reader.readAsDataURL(file);
+        } else {
+          finalizeSave('');
+        }
+      });
+    }
+
+    function openTributeModal(certId) {
+      const cert = state.certificates.find((c) => c.id === certId);
+      if (!cert) return;
+      const shareText = `ขออนุโมทนาความภาคภูมิใจ: ${cert.recipient} สำเร็จ ${cert.course} (${cert.batchYear}) ณ ${cert.branch}`;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">เกียรติบัตรความภาคภูมิใจ</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div id="tribute-print-area" class="gold-frame rounded-3xl p-6 text-center space-y-3">
+            <div class="text-xs font-bold tracking-widest text-amber-800 uppercase">เกียรติบัตรแห่งความพากเพียร</div>
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-600 text-white flex items-center justify-center">
+              <i data-lucide="award" class="w-8 h-8"></i>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900">${escapeHtml(cert.recipient)}</div>
+            <div class="text-sm text-amber-900 font-semibold">ได้สำเร็จการศึกษา</div>
+            <div class="text-lg font-bold text-teal-900 leading-snug">${escapeHtml(cert.course)}</div>
+            <div class="text-sm text-slate-700">${escapeHtml(cert.batchYear)} • ${escapeHtml(cert.branch)}</div>
+            ${cert.note ? `<div class="pt-2 border-t border-amber-300/70 text-sm text-amber-950 italic">“${escapeHtml(cert.note)}”</div>` : ''}
+            ${cert.imageData ? `<img src="${cert.imageData}" alt="ภาพใบประกาศ" class="w-full rounded-xl mt-2 border border-amber-300" />` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="copyTextFallback('${escapeHtml(shareText)}')" class="py-3 rounded-2xl bg-teal-700 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span>คัดลอกแชร์ LINE</span>
+            </button>
+            <button type="button" onclick="window.print()" class="py-3 rounded-2xl bg-amber-100 text-amber-900 font-bold text-sm flex items-center justify-center gap-1.5 border border-amber-300">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>พิมพ์เก็บไว้</span>
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function deleteCertificate(certId) {
+      state.certificates = state.certificates.filter((c) => c.id !== certId);
+      saveState();
+      showToast('ลบรายการเรียบร้อยแล้ว');
+      render();
+    }
+
+    // --- MINI-APP 2: Meditation & Chanting Tracker ---
+    function renderMeditationApp(container, headerHtml) {
+      const m = state.meditation;
+      container.innerHTML = `
+        ${headerHtml}
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-teal-800 text-white rounded-3xl p-4 text-center">
+              <div class="text-xs text-teal-100">สะสมสมาธิทั้งหมด</div>
+              <div class="text-3xl font-extrabold mt-1">${m.totalMinutes} <span class="text-sm font-normal">นาที</span></div>
+            </div>
+            <div class="bg-amber-100 text-amber-950 rounded-3xl p-4 text-center border border-amber-300">
+              <div class="text-xs text-amber-800">ปฏิบัติต่อเนื่อง</div>
+              <div class="text-3xl font-extrabold mt-1">${m.streakDays} <span class="text-sm font-normal">วัน</span></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 text-center space-y-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">จับเวลานั่งสมาธิ / เดินจงกรม</h3>
+              <button type="button" onclick="toggleMeditationSound()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1">
+                <i data-lucide="${m.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>
+                <span>${m.soundEnabled ? 'เปิดระฆัง' : 'ปิดเสียง'}</span>
+              </button>
+            </div>
+            <div id="meditation-clock" class="text-5xl font-extrabold tracking-wider text-teal-900 py-2 font-mono">
+              ${formatMMSS(timerState.remainingSec)}
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[5, 15, 30].map((min) => `
+                <button type="button" onclick="setTimerMinutes(${min})" class="py-2 rounded-xl border ${timerState.totalSec === min * 60 ? 'bg-teal-50 border-teal-600 text-teal-900 font-bold' : 'border-slate-200 text-slate-600'} text-sm">
+                  ${min} นาที
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="toggleTimerRun()" class="py-3.5 rounded-2xl ${timerState.running ? 'bg-amber-600' : 'bg-teal-700'} text-white font-bold text-base">
+                ${timerState.running ? 'หยุดชั่วคราว' : 'เริ่มจับเวลา'}
+              </button>
+              <button type="button" onclick="finishMeditationNow()" class="py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base">
+                บันทึกจบวันนี้
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <h3 class="text-lg font-bold text-slate-900">กิจวัตรประจำวัน</h3>
+            ${[
+              { key: 'morningChant', label: 'สวดมนต์ทำวัตรเช้า' },
+              { key: 'walking', label: 'เดินจงกรม 15-30 นาที' },
+              { key: 'sitting', label: 'นั่งสมาธิ 15-30 นาที' },
+              { key: 'eveningChant', label: 'สวดมนต์ทำวัตรเย็น & แผ่เมตตา' }
+            ].map((item) => {
+              const checked = !!m.checklist[item.key];
+              return `
+                <button type="button" onclick="toggleDhammaCheck('${item.key}')" class="w-full p-3.5 rounded-2xl border ${checked ? 'bg-teal-50 border-teal-400 text-teal-950' : 'bg-white border-slate-200 text-slate-700'} flex items-center justify-between text-left font-semibold">
+                  <span>${item.label}</span>
+                  <i data-lucide="${checked ? 'check-square' : 'square'}" class="w-6 h-6 ${checked ? 'text-teal-700' : 'text-slate-400'}"></i>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleMeditationSound() {
+      state.meditation.soundEnabled = !state.meditation.soundEnabled;
+      saveState();
+      render();
+    }
+
+    function setTimerMinutes(min) {
+      stopTimerInterval();
+      timerState.totalSec = min * 60;
+      timerState.remainingSec = min * 60;
+      render();
+    }
+
+    function toggleTimerRun() {
+      if (timerState.running) {
+        stopTimerInterval();
+        render();
+        return;
+      }
+      if (timerState.remainingSec <= 0) {
+        timerState.remainingSec = timerState.totalSec;
+      }
+      timerState.running = true;
+      timerState.intervalId = setInterval(() => {
+        if (timerState.remainingSec > 0) {
+          timerState.remainingSec -= 1;
+          const clock = document.getElementById('meditation-clock');
+          if (clock) clock.textContent = formatMMSS(timerState.remainingSec);
+        } else {
+          stopTimerInterval();
+          playBellSound();
+          const mins = Math.round(timerState.totalSec / 60);
+          state.meditation.totalMinutes += mins;
+          saveState();
+          showToast(`ครบ ${mins} นาทีแล้ว อนุโมทนาสาธุ!`);
+          render();
+        }
+      }, 1000);
+      render();
+    }
+
+    function finishMeditationNow() {
+      const elapsedSec = timerState.totalSec - timerState.remainingSec;
+      const mins = Math.max(1, Math.round(elapsedSec / 60) || Math.round(timerState.totalSec / 60));
+      stopTimerInterval();
+      timerState.remainingSec = timerState.totalSec;
+      state.meditation.totalMinutes += mins;
+      state.meditation.checklist.sitting = true;
+      saveState();
+      playBellSound();
+      showToast(`บันทึกสมาธิเพิ่ม ${mins} นาทีเรียบร้อย`);
+      render();
+    }
+
+    function toggleDhammaCheck(key) {
+      state.meditation.checklist[key] = !state.meditation.checklist[key];
+      saveState();
+      render();
+    }
+
+    // --- MINI-APP 3: Senior Meds & Doctor Reminder ---
+    function renderMedsApp(container, headerHtml) {
+      const items = state.meds.items;
+      const appts = state.meds.appointments;
+      container.innerHTML = `
+        ${headerHtml}
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">รายการยาวันนี้</h3>
+              <button type="button" onclick="openAddMedModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">
+                + เพิ่มยา
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${items.map((med) => `
+                <div class="p-3.5 rounded-2xl border ${med.taken ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
+                  <button type="button" onclick="toggleMedTaken('${med.id}')" class="flex-1 flex items-center gap-3 text-left">
+                    <i data-lucide="${med.taken ? 'check-circle-2' : 'circle'}" class="w-7 h-7 shrink-0 ${med.taken ? 'text-emerald-600' : 'text-slate-400'}"></i>
+                    <div>
+                      <div class="font-bold text-base ${med.taken ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(med.name)}</div>
+                      <div class="text-xs font-semibold text-rose-700">เวลา: ${escapeHtml(med.slot)}</div>
+                    </div>
+                  </button>
+                  <button type="button" onclick="deleteMed('${med.id}')" class="p-2 text-slate-400 hover:text-rose-600">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900">วันนัดพบแพทย์</h3>
+              <button type="button" onclick="openAddApptModal()" class="px-3.5 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold">
+                + เพิ่มนัด
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${appts.map((ap) => `
+                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-slate-900">${escapeHtml(ap.doctor)}</div>
+                    <div class="text-sm font-semibold text-sky-900 mt-0.5">${escapeHtml(ap.date)}</div>
+                    ${ap.note ? `<div class="text-xs text-slate-600 mt-1">${escapeHtml(ap.note)}</div>` : ''}
+                  </div>
+                  <button type="button" onclick="deleteAppt('${ap.id}')" class="p-1.5 text-slate-400 hover:text-rose-600">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleMedTaken(id) {
+      const med = state.meds.items.find((m) => m.id === id);
+      if (med) med.taken = !med.taken;
+      saveState();
+      render();
+    }
+
+    function deleteMed(id) {
+      state.meds.items = state.meds.items.filter((m) => m.id !== id);
+      saveState();
+      render();
+    }
+
+    function deleteAppt(id) {
+      state.meds.appointments = state.meds.appointments.filter((a) => a.id !== id);
+      saveState();
+      render();
+    }
+
+    function openAddMedModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold">เพิ่มรายการยา</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="add-med-form" class="space-y-3">
+            <input id="med-name" type="text" required placeholder="ชื่อยา เช่น ยาเบาหวาน 1 เม็ด" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <select id="med-slot" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base bg-white">
+              <option value="เช้า">เช้า</option>
+              <option value="กลางวัน">กลางวัน</option>
+              <option value="เย็น">เย็น</option>
+              <option value="ก่อนนอน">ก่อนนอน</option>
+            </select>
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-rose-600 text-white font-bold text-base">บันทึกยา</button>
+          </form>
+        </div>
+      `);
+      document.getElementById('add-med-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.meds.items.push({
+          id: 'm-' + Date.now(),
+          name: document.getElementById('med-name').value.trim(),
+          slot: document.getElementById('med-slot').value,
+          taken: false
+        });
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    function openAddApptModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold">เพิ่มนัดพบแพทย์</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="add-appt-form" class="space-y-3">
+            <input id="appt-doctor" type="text" required placeholder="ชื่อหมอ / โรงพยาบาล" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <input id="appt-date" type="text" required placeholder="วันและเวลา เช่น 25 ธ.ค. 09:30 น." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <input id="appt-note" type="text" placeholder="หมายเหตุ (ถ้ามี)" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-teal-700 text-white font-bold text-base">บันทึกนัดหมอ</button>
+          </form>
+        </div>
+      `);
+      document.getElementById('add-appt-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.meds.appointments.push({
+          id: 'ap-' + Date.now(),
+          doctor: document.getElementById('appt-doctor').value.trim(),
+          date: document.getElementById('appt-date').value.trim(),
+          note: document.getElementById('appt-note').value.trim()
+        });
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    // --- MINI-APP 4: Simple Expense Book ---
+    function renderExpenseApp(container, headerHtml) {
+      const totalIncome = state.expenses.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalExpense = state.expenses.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const balance = totalIncome - totalExpense;
+
+      container.innerHTML = `
+        ${headerHtml}
+        <div class="space-y-4">
+          <div class="bg-emerald-800 text-white rounded-3xl p-5 space-y-3 shadow-sm">
+            <div class="text-sm text-emerald-100">ยอดเงินคงเหลือ</div>
+            <div class="text-4xl font-extrabold">${balance.toLocaleString()} <span class="text-lg font-normal">บาท</span></div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-700 text-sm">
+              <div>รายรับ: <strong class="text-emerald-200">+${totalIncome.toLocaleString()} ฿</strong></div>
+              <div>รายจ่าย: <strong class="text-rose-200">-${totalExpense.toLocaleString()} ฿</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="openAddExpenseModal('income')" class="py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm">
+              + จดรายรับ
+            </button>
+            <button type="button" onclick="openAddExpenseModal('expense')" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-base shadow-sm">
+              - จดรายจ่าย
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 space-y-2.5">
+            <h3 class="text-base font-bold text-slate-900">รายการล่าสุด</h3>
+            ${state.expenses.map((ex) => `
+              <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-none">
+                <div class="min-w-0 pr-2">
+                  <div class="font-bold text-slate-900">${escapeHtml(ex.category)}</div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHtml(ex.note || ex.date)}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-extrabold text-base ${ex.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}">
+                    ${ex.type === 'income' ? '+' : '-'}${Number(ex.amount).toLocaleString()} ฿
+                  </span>
+                  <button type="button" onclick="deleteExpense('${ex.id}')" class="p-1.5 text-slate-400 hover:text-rose-600">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddExpenseModal(type) {
+      const isIncome = type === 'income';
+      const cats = isIncome
+        ? ['ลูกหลานให้', 'เบี้ยยังชีพ / บำนาญ', 'รายได้เสริม', 'อื่นๆ']
+        : ['ค่าอาหาร', 'ทำบุญ', 'ค่ายา / สุขภาพ', 'ค่าเดินทาง', 'อื่นๆ'];
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold ${isIncome ? 'text-emerald-800' : 'text-rose-800'}">${isIncome ? 'จดรายรับ (+)' : 'จดรายจ่าย (-)'}</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="add-expense-form" class="space-y-3">
+            <input id="ex-amount" type="number" min="1" required placeholder="จำนวนเงิน (บาท)" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-xl font-bold" />
+            <select id="ex-category" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base bg-white">
+              ${cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+            </select>
+            <input id="ex-note" type="text" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <button type="submit" class="w-full py-3.5 rounded-2xl ${isIncome ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-bold text-base">
+              บันทึกรายการ
+            </button>
+          </form>
+        </div>
+      `);
+      document.getElementById('add-expense-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Number(document.getElementById('ex-amount').value);
+        if (!amt || amt <= 0) return;
+        state.expenses.unshift({
+          id: 'ex-' + Date.now(),
+          type,
+          amount: amt,
+          category: document.getElementById('ex-category').value,
+          note: document.getElementById('ex-note').value.trim(),
+          date: 'วันนี้'
+        });
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter((x) => x.id !== id);
+      saveState();
+      render();
+    }
+
+    // --- MINI-APP 5: Family & Emergency Quick Dial ---
+    function renderQuickDialApp(container, headerHtml) {
+      container.innerHTML = `
+        ${headerHtml}
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">กดปุ่มเพื่อโทรออกทันที</h3>
+            <button type="button" onclick="openAddContactModal()" class="px-3.5 py-2 rounded-xl bg-sky-700 text-white text-sm font-bold">
+              + เพิ่มเบอร์
+            </button>
+          </div>
+          <div class="space-y-3">
+            ${state.contacts.map((c) => `
+              <div class="rounded-3xl border ${c.isEmergency ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'} p-4 flex items-center justify-between gap-3 shadow-xs">
+                <div class="min-w-0">
+                  <div class="font-bold text-lg text-slate-900 truncate">${escapeHtml(c.name)}</div>
+                  <div class="text-xs text-slate-600">${escapeHtml(c.relation)} • <strong>${escapeHtml(c.phone)}</strong></div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <a href="tel:${escapeHtml(c.phone.replace(/[^0-9+]/g, ''))}" class="px-4 py-3 rounded-2xl ${c.isEmergency ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-bold text-sm flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                    <span>โทร</span>
+                  </a>
+                  ${!c.isEmergency ? `
+                    <button type="button" onclick="deleteContact('${c.id}')" class="p-2 text-slate-400 hover:text-rose-600">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddContactModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xl font-bold">เพิ่มเบอร์โทรคนสำคัญ</h3>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="add-contact-form" class="space-y-3">
+            <input id="c-name" type="text" required placeholder="ชื่อ เช่น หมอสมชาย" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <input id="c-rel" type="text" required placeholder="ความสัมพันธ์ เช่น แพทย์ประจำตัว" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <input id="c-phone" type="tel" required placeholder="เบอร์โทร เช่น 081-999-8888" class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base" />
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-sky-700 text-white font-bold text-base">บันทึกเบอร์โทร</button>
+          </form>
+        </div>
+      `);
+      document.getElementById('add-contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.contacts.unshift({
+          id: 'c-' + Date.now(),
+          name: document.getElementById('c-name').value.trim(),
+          relation: document.getElementById('c-rel').value.trim(),
+          phone: document.getElementById('c-phone').value.trim(),
+          isEmergency: false
+        });
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    function deleteContact(id) {
+      state.contacts = state.contacts.filter((c) => c.id !== id);
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 9. Global Event Wiring & Init
+    // =========================================================================
+    document.getElementById('btn-install-pwa').addEventListener('click', handleInstallClick);
+    document.getElementById('btn-user-menu').addEventListener('click', () => switchTab('account'));
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-nav');
+        if (target) switchTab(target);
+      });
+    });
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+    if (document.readyState !== 'loading') render();
+  </script>
+</body>
+</html>
