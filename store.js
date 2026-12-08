@@ -1,4 +1,6 @@
 const LINE_URL = 'https://line.me/R/ti/p/@495hrgqt';
+const SAVED_KEY = 'kahub-store-saved-v1';
+const PICK_KEY = 'kahub-store-recommendation-v1';
 const CART_KEY = 'kahub-store-cart-v1';
 
 const products = [
@@ -38,11 +40,12 @@ const money = value => new Intl.NumberFormat('th-TH').format(value) + ' บา�
 const label = product => product.status === 'ready' ? 'พร้อมขาย' : 'ตัวอย่าง';
 const panel = select('panel');
 const panelBody = select('panel-body');
-let cart = restoreCart();
+const cart = restoreItems(CART_KEY);
+const saved = restoreItems(SAVED_KEY);
 
-function restoreCart() {
+function restoreItems(key) {
   try {
-    const ids = JSON.parse(localStorage.getItem(CART_KEY));
+    const ids = JSON.parse(localStorage.getItem(key));
     return new Set(Array.isArray(ids) ? ids.filter(id => byId.has(id)) : []);
   } catch {
     return new Set();
@@ -111,13 +114,24 @@ function showPanel(title, ...content) {
 function showDetails(product) {
   const actions = element('div', '', 'actions');
   const add = button(cart.has(product.id) ? 'อยู่ในตะกร้าแล้ว' : 'เพิ่มลงตะกร้าทดลอง', () => {
+    if (cart.has(product.id)) return;
     cart.add(product.id);
     saveCart('เพิ่มรายการลงตะกร้าแล้ว');
     add.textContent = 'อยู่ในตะกร้าแล้ว';
     add.setAttribute('aria-disabled', 'true');
   }, 'secondary');
   add.setAttribute('aria-disabled', String(cart.has(product.id)));
-  actions.append(button('ทดลองใช้', () => showDemo(product)), add);
+  const favorite = button(saved.has(product.id) ? 'นำออกจากรายการบันทึก' : 'บันทึกแอป', () => {
+    if (saved.has(product.id)) saved.delete(product.id);
+    else saved.add(product.id);
+    const active = saved.has(product.id);
+    favorite.textContent = active ? 'นำออกจากรายการบันทึก' : 'บันทึกแอป';
+    favorite.setAttribute('aria-pressed', String(active));
+    savePreference(SAVED_KEY, JSON.stringify([...saved]));
+    renderSaved();
+  }, 'secondary');
+  favorite.setAttribute('aria-pressed', String(saved.has(product.id)));
+  actions.append(button('ทดลองใช้', () => showDemo(product)), add, favorite);
   showPanel(product.name,
     element('p', `${label(product)} · ${product.category} · ${money(product.price)}`, 'muted'),
     element('p', product.details), actions);
@@ -165,6 +179,59 @@ function showCart() {
     element('p', 'ยังไม่เปิดรับคำสั่งซื้อหรือชำระเงิน', 'muted'),
     lineLink());
 }
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    select('notice').textContent = 'เบราว์เซอร์นี้เก็บการตั้งค่าข้ามการเปิดหน้าไม่ได้';
+  }
+}
+
+function renderSaved() {
+  select('saved-items').replaceChildren(...[...saved].map(id => productCard(byId.get(id))));
+  select('saved-empty').hidden = saved.size > 0;
+}
+
+function route() {
+  const requested = location.hash.slice(1);
+  const view = ['store', 'search', 'saved', 'account'].includes(requested) ? requested : 'store';
+  document.querySelectorAll('[data-view]').forEach(section => {
+    section.hidden = section.dataset.view !== view;
+  });
+  document.querySelectorAll('[data-route]').forEach(link => {
+    if (link.dataset.route === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+}
+
+function showRecommendation(enabled) {
+  select('recommendation').hidden = !enabled;
+  select('recommendation-setting').checked = enabled;
+}
+
+const recommended = products[new Date().getHours() < 15 ? 0 : 1];
+select('pick-content').append(element('p', recommended.name),
+  button('ทดลองใช้', () => showDemo(recommended)));
+try {
+  showRecommendation(localStorage.getItem(PICK_KEY) !== 'off');
+} catch {
+  showRecommendation(true);
+}
+select('hide-recommendation').addEventListener('click', () => {
+  showRecommendation(false);
+  savePreference(PICK_KEY, 'off');
+  document.querySelector('[data-route="store"]').focus();
+});
+select('recommendation-setting').addEventListener('change', event => {
+  showRecommendation(event.target.checked);
+  savePreference(PICK_KEY, event.target.checked ? 'on' : 'off');
+});
+select('featured').replaceChildren(...products.map(productCard));
+renderSaved();
+window.addEventListener('hashchange', route);
+route();
 
 for (const category of new Set(products.map(product => product.category))) {
   select('category').add(new Option(category, category));

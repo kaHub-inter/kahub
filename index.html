@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#5b21b6">
+  <meta name="theme-color" content="#321251">
   <meta name="robots" content="noindex">
   <title>Kahub.biz | เว็บแอปและสินค้าดิจิทัล</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -15,23 +15,41 @@
 <body>
   <header class="top">
     <div class="shell bar">
-      <a class="brand" href="./"><img src="./icon.svg" width="42" height="42" alt="">Kahub.biz</a>
-      <button id="install" class="secondary" hidden>ติดตั้ง</button>
-      <button id="cart" class="secondary">ตะกร้า <span id="count">0</span></button>
+      <a class="brand" href="#store"><img src="./icon.svg" width="44" height="44" alt=""><span>Kahub.biz<small>เว็บแอปและสินค้าดิจิทัล</small></span></a>
+      <button id="cart" class="secondary cart-trigger">ตะกร้า <span id="count">0</span></button>
     </div>
   </header>
-  <main class="shell">
-    <section class="hero">
-      <div class="hero-content">
-        <p class="eyebrow">KAKA DIGITAL</p>
-        <h1>ฝึกทักษะและขายออนไลน์<br>ด้วยเครื่องมือที่ใช้บนมือถือ</h1>
-        <p>ลองฝึกตอบลูกค้าเป็นภาษาอังกฤษ หรือซ้อมประโยคเปิดไลฟ์ได้เลย</p>
-        <a class="button light" href="#catalog">ดูรายการทั้งหมด</a>
-      </div>
-    </section>
-    <section id="catalog" aria-labelledby="catalog-title">
-      <h2 id="catalog-title">เว็บแอปและสินค้าดิจิทัล</h2>
-      <p class="muted">ร้านค้าเวอร์ชันทดลอง · ยังไม่เปิดรับชำระเงิน</p>
+  <nav class="navigation" aria-label="เมนูหลัก">
+    <div class="shell nav-inner">
+      <a href="#store" data-route="store">หน้าร้าน</a>
+      <a href="#search" data-route="search">ค้นหา</a>
+      <a href="#saved" data-route="saved">แอปที่บันทึก</a>
+      <a href="#account" data-route="account">บัญชี</a>
+    </div>
+  </nav>
+  <main class="shell" id="main">
+    <div data-view="store">
+      <section class="hero">
+        <div class="hero-content">
+          <p class="eyebrow">KAKA DIGITAL</p>
+          <h1>แอปที่ช่วยให้<br>ทุกวันง่ายขึ้น</h1>
+          <p>ฝึกภาษา ซ้อมขายออนไลน์ และลองเครื่องมือใหม่ ๆ จากมือถือของคุณ</p>
+          <a class="button light" href="#search">ค้นหาแอป</a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span>Aa</span><span>▶</span><span>✓</span><span>＋</span></div>
+      </section>
+      <section class="pick" id="recommendation" hidden>
+        <div><h2>แนะนำให้ลอง</h2><div id="pick-content"></div></div>
+        <button id="hide-recommendation" class="secondary" type="button">ซ่อนคำแนะนำ</button>
+      </section>
+      <section aria-labelledby="store-title">
+        <h2 id="store-title">เลือกแอปที่อยากลอง</h2>
+        <p class="muted">เว็บแอปและชุดฝึกตัวอย่าง · ยังไม่เปิดรับชำระเงิน</p>
+        <div id="featured" class="grid"></div>
+      </section>
+    </div>
+    <section data-view="search" hidden aria-labelledby="search-title">
+      <h1 id="search-title" class="view-title">ค้นหาแอป</h1>
       <div class="filters">
         <label>ค้นหาสินค้า <input id="query" type="search" placeholder="เช่น ภาษาอังกฤษ หรือ ไลฟ์สด"></label>
         <label>หมวดหมู่ <select id="category"><option value="">ทั้งหมด</option></select></label>
@@ -39,6 +57,26 @@
       </div>
       <p id="result" class="muted" role="status"></p>
       <div id="products" class="grid"></div>
+    </section>
+    <section data-view="saved" hidden aria-labelledby="saved-title">
+      <h1 id="saved-title" class="view-title">แอปที่บันทึก</h1>
+      <p class="muted">รายการโปรดที่บันทึกไว้ในเบราว์เซอร์นี้</p>
+      <div id="saved-items" class="grid"></div>
+      <div id="saved-empty" class="empty">
+        <h2>เริ่มจากแอปที่คุณสนใจ</h2>
+        <p>กดบันทึกจากหน้ารายละเอียด แล้วกลับมาเปิดจากหน้านี้ได้</p>
+        <a class="button" href="#store">เลือกดูแอป</a>
+      </div>
+    </section>
+    <section data-view="account" hidden aria-labelledby="account-title">
+      <h1 id="account-title" class="view-title">บัญชีและการตั้งค่า</h1>
+      <article class="settings">
+        <h2>ใช้งานบนอุปกรณ์นี้</h2>
+        <p>ตะกร้าและรายการโปรดเก็บในเบราว์เซอร์นี้ ระบบบัญชีออนไลน์ยังไม่เปิดให้บริการ</p>
+        <label class="toggle"><input id="recommendation-setting" type="checkbox"> แสดงคำแนะนำบนหน้าร้าน</label>
+        <p id="install-help">บน Android เปิดเมนู Chrome แล้วเลือกติดตั้งแอปหรือเพิ่มลงหน้าจอหลัก หากเบราว์เซอร์รองรับ</p>
+        <button id="install" hidden>ติดตั้ง Kahub.biz</button>
+      </article>
     </section>
   </main>
   <footer class="shell footer"><span>Kahub.biz · Kaka Digital</span><a href="https://line.me/R/ti/p/@495hrgqt" target="_blank" rel="noopener noreferrer">ติดต่อทาง LINE @495hrgqt</a></footer>
