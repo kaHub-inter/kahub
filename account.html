@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5b21b6">
+  <meta name="robots" content="noindex">
+  <title>บัญชี | Kahub.biz</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./store.css">
+  <style>
+    .account-shell { max-width: 34rem; }
+    .account-main { margin-block: 1.25rem 2rem; }
+    .account-card {
+      background: white; border: 1px solid var(--border); border-radius: 1.5rem;
+      padding: clamp(1rem, 4vw, 1.75rem); box-shadow: 0 12px 30px #40206a0d;
+    }
+    .account-card h1 { margin: 0; line-height: 1.25; font-size: clamp(1.5rem, 5vw, 2.15rem); }
+    .account-card h1 span { color: #a41e72; }
+    .account-card p { margin: .55rem 0 1.1rem; }
+    .account-card button { width: 100%; }
+    .providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .65rem; }
+    .divider { display: flex; gap: .7rem; align-items: center; margin: 1rem 0; }
+    .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--border); }
+    .account-card label { display: block; font-weight: 700; margin-bottom: .3rem; }
+    .account-card input { margin-bottom: .65rem; background: #faf7fc; }
+    .account-card :disabled { cursor: default; }
+    .account-card .email-action { background: white; color: var(--purple); border-color: var(--purple); }
+    .account-links { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-top: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="shell bar account-shell">
+      <a class="brand" href="./"><img src="./icon.svg" width="42" height="42" alt="">Kahub.biz</a>
+      <a class="button secondary" href="./">หน้าร้าน</a>
+    </div>
+  </header>
+  <main class="shell account-shell account-main">
+    <section class="account-card" aria-labelledby="account-title" aria-describedby="account-status">
+      <h1 id="account-title">เข้าสู่ระบบ<span>ไร้รหัสผ่าน</span></h1>
+      <p id="account-status" class="muted">ระบบเข้าสู่ระบบยังไม่เปิดใช้ คุณยังเปิดหน้าร้านและทดลองใช้แอปได้</p>
+      <button type="button" disabled>เข้าสู่ระบบด้วย Passkey</button>
+      <div class="providers">
+        <button type="button" class="secondary" disabled>ใช้ Apple</button>
+        <button type="button" class="secondary" disabled>ใช้ Google</button>
+      </div>
+      <div class="divider muted">หรือใช้อีเมล</div>
+      <label for="email">อีเมลของคุณ</label>
+      <input id="email" type="email" placeholder="name@domain.com" disabled>
+      <button class="email-action" type="button" disabled>ขอรหัสยืนยันทางอีเมล</button>
+      <nav class="account-links" aria-label="กลับไปใช้งานหน้าร้าน">
+        <a href="./#catalog">ค้นหาและทดลองแอป</a>
+        <a href="https://line.me/R/ti/p/@495hrgqt" target="_blank" rel="noopener noreferrer">ติดต่อ Kaka Digital</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,8 +1,8 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '1';
+const CACHE = PREFIX + '2';
 const SHELL = [
-  'index.html', 'store.css', 'store.js', 'manifest.webmanifest',
+  'index.html', 'account.html', 'store.css', 'store.js', 'manifest.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png',
 ].map(asset => new URL(asset, SCOPE).href);
 
