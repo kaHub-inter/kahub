@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#f3e8ff"/>
-  <rect x="76" y="76" width="166" height="166" rx="40" fill="#9f7aea"/>
-  <rect x="270" y="64" width="166" height="166" rx="40" transform="rotate(10 353 147)" fill="#5b21b6"/>
-  <rect x="76" y="270" width="166" height="166" rx="40" fill="#4c1d95"/>
-  <rect x="270" y="270" width="166" height="166" rx="40" fill="#a78bfa"/>
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <circle cx="256" cy="256" r="176" fill="#fef3c7"/>
+  <text x="256" y="305" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="180" fill="#0f766e">K</text>
 </svg>
