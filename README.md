@@ -1,13 +1,17 @@
-# kahub.biz — Mobile-First PWA Marketplace
+# Kahub.biz
 
-แหล่งรวมแอปใช้ง่ายในชีวิตประจำวัน (199 บาท/แอป) ติดตั้งได้ทั้ง iOS และ Android
+หน้าร้าน PWA สำหรับเว็บแอปและสินค้าดิจิทัลของ Kaka Digital เปิดดูสินค้า ทดลองบทฝึก ค้นหา กรอง และรวมยอดตะกร้าได้ ตะกร้าเก็บไว้บนเบราว์เซอร์ที่ใช้งาน
 
-## Push ขึ้น GitHub Repository
-```bash
-git init
-git add .
-git commit -m "Initial commit: kahub.biz PWA marketplace"
-git branch -M main
-git remote add origin https://github.com/kaHub-inter/kahub.git
-git push -u origin main
+## เปิดในเครื่อง
+
+ใช้ Python 3 จากโฟลเดอร์โปรเจกต์
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
+
+เปิด http://127.0.0.1:8000 ใน Chrome สามารถใช้ HTTPS สำหรับติดตั้ง PWA บนมือถือ หลังเปิดออนไลน์และโหลดแคชสำเร็จ หน้าร้านจะเปิดได้แม้ไม่มีอินเทอร์เน็ต ลิงก์ LINE ต้องใช้อินเทอร์เน็ต
+
+## สินค้า
+
+แก้รายการใน `store.js` โดยใช้สถานะ `sample` สำหรับตัวอย่าง และ `ready` เมื่อยืนยันความพร้อมขายแล้ว ทั้งสองรายการเริ่มต้นเป็นตัวอย่าง ราคาแสดงเพื่อทดสอบตะกร้า ร้านนี้ยังไม่มีระบบรับชำระเงิน ระบบส่งมอบไฟล์ หรือบันทึกคำสั่งซื้อ
