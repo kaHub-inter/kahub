@@ -1,0 +1,13 @@
+.tools { max-width: 760px; padding-block: 1rem 3rem; font-size: 1.0625rem; }
+.tools h1 { font-size: clamp(1.55rem, 5vw, 2.35rem); line-height: 1.3; margin: .3rem 0; }
+.tool-list { display: grid; gap: .8rem; margin-block: 1rem; }
+.tool-card { padding: 1rem; background: #fff; border: 1px solid var(--border); border-radius: 1rem; overflow-wrap: anywhere; }
+.tool-card p { margin: .35rem 0 .7rem; white-space: pre-line; }
+.tool-card img { display: block; margin-block: .6rem; max-width: 100%; max-height: 55vh; object-fit: contain; }
+.tool-controls { display: flex; gap: .55rem; flex-wrap: wrap; margin-block: .8rem; align-items: center; }
+.tool-controls > * { min-height: 48px; }
+#fields { display: grid; gap: .7rem; margin-top: .8rem; }
+#fields label { display: grid; gap: .25rem; font-weight: 650; }
+#fields input[type=checkbox] { width: 1.4rem; min-height: 1.4rem; }
+#status:not(:empty) { padding: .65rem .85rem; background: var(--pale); border-radius: .7rem; }
+.tools .danger { color: #801737; background: #fbe7ee; }

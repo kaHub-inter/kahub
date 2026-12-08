@@ -1,8 +1,10 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '2';
+const CACHE = PREFIX + '3';
 const SHELL = [
   'index.html', 'account.html', 'store.css', 'store.js', 'manifest.webmanifest',
+  'apps/index.html', 'apps/apps.css', 'apps/apps.js',
+  'apps/certificates.webmanifest', 'apps/practice.webmanifest', 'apps/health.webmanifest', 'apps/money.webmanifest', 'apps/contacts.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png',
 ].map(asset => new URL(asset, SCOPE).href);
 
@@ -26,9 +28,11 @@ self.addEventListener('fetch', event => {
   entry.search = '';
   const index = new URL('index.html', SCOPE).href;
   const isHome = request.mode === 'navigate' && [SCOPE, index].includes(entry.href);
-  if (!isHome && !SHELL.includes(entry.href)) return;
+  const appsIndex = new URL('apps/index.html', SCOPE).href;
+  const isApps = request.mode === 'navigate' && [new URL('apps/', SCOPE).href, appsIndex].includes(entry.href);
+  if (!isHome && !isApps && !SHELL.includes(entry.href)) return;
   event.respondWith(fetch(request).catch(async () => {
     const cache = await caches.open(CACHE);
-    return (await cache.match(isHome ? index : entry.href)) || Response.error();
+    return (await cache.match(isHome ? index : isApps ? appsIndex : entry.href)) || Response.error();
   }));
 });

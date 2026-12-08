@@ -1,0 +1,25 @@
+{
+  "id": "./?app=money",
+  "name": "สมุดรายรับรายจ่าย | Kahub.biz",
+  "short_name": "สมุดรายรับรายจ่าย",
+  "lang": "th",
+  "start_url": "./?app=money",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8ff",
+  "theme_color": "#5b21b6",
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

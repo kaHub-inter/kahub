@@ -61,3 +61,6 @@ dialog::backdrop { background: #26104f99; }
   .filters, .grid { grid-template-columns: 1fr; }
   .tile { min-height: 74px; }
 }
+
+.tool-hub { margin-block: 1.5rem; }
+.tool-hub .actions { margin-top: .65rem; }
