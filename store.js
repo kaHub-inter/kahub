@@ -6,7 +6,7 @@ const products = [
     id: 'work-english',
     name: 'ชุดฝึกภาษาอังกฤษ 30 วัน',
     category: 'ภาษาและการทำงาน',
-    symbol: 'Aa',
+    artwork: './artwork/english.webp',
     status: 'sample',
     price: 199,
     summary: 'ฝึกประโยคที่ใช้คุยกับลูกค้าและเพื่อนร่วมงาน วันละ 15 นาที',
@@ -20,7 +20,7 @@ const products = [
     id: 'live-script',
     name: 'ชุดสคริปต์ไลฟ์สด 7 วัน',
     category: 'ขายออนไลน์',
-    symbol: 'LIVE',
+    artwork: './artwork/live.webp',
     status: 'sample',
     price: 199,
     summary: 'ซ้อมเปิดไลฟ์ ตอบคอมเมนต์ และปิดการขายสำหรับมือใหม่',
@@ -35,7 +35,7 @@ const products = [
 const byId = new Map(products.map(product => [product.id, product]));
 const select = id => document.getElementById(id);
 const money = value => new Intl.NumberFormat('th-TH').format(value) + ' บาท';
-const label = product => product.status === 'ready' ? 'พร้อมขาย' : 'ตัวอย่าง';
+const label = product => product.status === 'ready' ? 'พร้อมขาย' : 'เดโม';
 const panel = select('panel');
 const panelBody = select('panel-body');
 let cart = restoreCart();
@@ -43,7 +43,7 @@ let cart = restoreCart();
 function restoreCart() {
   try {
     const ids = JSON.parse(localStorage.getItem(CART_KEY));
-    return new Set(Array.isArray(ids) ? ids.filter(id => byId.has(id)) : []);
+    return new Set(Array.isArray(ids) ? ids.filter(id => byId.get(id)?.status === 'ready') : []);
   } catch {
     return new Set();
   }
@@ -88,15 +88,19 @@ function renderCatalog() {
 
 function productCard(product) {
   const card = element('article', '', 'card');
-  const tile = element('div', product.symbol, product.id === 'live-script' ? 'tile live' : 'tile');
-  tile.setAttribute('aria-hidden', 'true');
+  const tile = element('div', '', 'tile');
+  const art = element('img');
+  art.src = product.artwork;
+  art.alt = '';
+  art.width = 900;
+  art.height = 600;
+  tile.append(art);
   const meta = element('div', '', 'meta');
-  meta.append(element('span', label(product), 'tag'), element('strong', money(product.price)));
+  meta.append(element('span', label(product), 'tag'));
+  if (product.status === 'ready') meta.append(element('strong', money(product.price)));
   const actions = element('div', '', 'actions');
-  actions.append(
-    button('ดูรายละเอียด', () => showDetails(product)),
-    button('ทดลองใช้', () => showDemo(product), 'secondary')
-  );
+  actions.append(button(product.status === 'ready' ? 'ลองฟรี' : 'ลองเดโม', () => showDemo(product)));
+  if (product.status === 'ready') actions.append(button('ดูสินค้า', () => showDetails(product), 'secondary'));
   card.append(tile, meta, element('h3', product.name), element('p', product.summary, 'muted'), actions);
   return card;
 }
@@ -117,9 +121,10 @@ function showDetails(product) {
     add.setAttribute('aria-disabled', 'true');
   }, 'secondary');
   add.setAttribute('aria-disabled', String(cart.has(product.id)));
-  actions.append(button('ทดลองใช้', () => showDemo(product)), add);
+  actions.append(button(product.status === 'ready' ? 'ลองฟรี' : 'ลองเดโม', () => showDemo(product)));
+  if (product.status === 'ready') actions.append(add);
   showPanel(product.name,
-    element('p', `${label(product)} · ${product.category} · ${money(product.price)}`, 'muted'),
+    element('p', `${label(product)} · ${product.category}${product.status === 'ready' ? ` · ${money(product.price)}` : ''}`, 'muted'),
     element('p', product.details), actions);
 }
 
@@ -133,7 +138,7 @@ function showDemo(product) {
     }, 'secondary'));
   });
   showPanel(`ทดลองใช้ · ${product.name}`, element('p', product.prompt), options, feedback,
-    button('กลับไปดูรายละเอียด', () => showDetails(product), 'secondary'));
+    button('ดูรายละเอียดเดโม', () => showDetails(product), 'secondary'));
 }
 
 function saveCart(message) {
@@ -195,3 +200,82 @@ window.addEventListener('appinstalled', () => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Kahub service worker', error));
 }
+
+const draftKey = 'kahub-app-link-drafts-v1';
+let catalogRows = [];
+function linkRow(value) {
+  const title = String(value?.title ?? '').trim();
+  if (!title || title.length > 90) return null;
+  try {
+    const url = new URL(String(value?.url ?? '').trim());
+    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    return {title, url:url.href};
+  } catch { return null; }
+}
+function getDrafts() {
+  try { const v = JSON.parse(localStorage.getItem(draftKey) ?? '[]'); return Array.isArray(v) ? v.map(linkRow).filter(Boolean) : []; }
+  catch { return []; }
+}
+async function loadLinks() {
+  try {
+    const response = await fetch('./apps/catalog.json');
+    if (!response.ok) return;
+    const list = await response.json();
+    if (!Array.isArray(list)) return;
+    catalogRows = list.map(linkRow).filter(Boolean);
+    const box = select('external-apps');
+    for (const item of catalogRows) {
+      const link = element('a', item.title, 'button secondary');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      box.append(link);
+    }
+    box.hidden = !box.children.length;
+  } catch { /* Built-in apps remain available. */ }
+}
+function openLinkDraft() {
+  const form = element('form', '', 'link-draft-form');
+  const fields = [['ชื่อแอป','text',90,'ชื่อที่ลูกค้าจะเห็น'],['ลิงก์แอป','url',2048,'https://…']];
+  const inputs = fields.map(([caption,type,maxLength,placeholder])=>{
+    const label=element('label',caption);
+    const input=element('input');Object.assign(input,{type,maxLength,placeholder,required:true});
+    label.append(input);form.append(label);return input;
+  });
+  const result=element('p','','feedback');result.setAttribute('role','status');
+  const queued=element('ul'); const output=element('textarea');output.readOnly=true;output.rows=5;
+  const notes=element('label','รายการ JSON สำหรับนำขึ้น GitHub');notes.append(output);notes.hidden=true;
+  const copy=button('คัดลอกรายการ',async ()=>{
+    try { await navigator.clipboard.writeText(output.value);result.textContent='คัดลอกแล้ว';}
+    catch {output.focus();output.select();result.textContent='เลือกข้อความแล้ว แตะค้างเพื่อคัดลอก';}
+  },'secondary');copy.hidden=true;
+  const submit=element('button','บันทึกร่าง');submit.type='submit';form.append(submit);
+  const refresh=()=>{
+    const drafts=getDrafts();queued.replaceChildren();
+    for(const item of drafts){
+      const li=element('li',item.title+' ');
+      const remove=button('ลบ',()=>{
+        try {localStorage.setItem(draftKey,JSON.stringify(getDrafts().filter(d=>d.url!==item.url)));refresh();}
+        catch {result.textContent='ยังลบร่างไม่ได้';}
+      },'secondary');
+      remove.setAttribute('aria-label','ลบร่าง '+item.title);li.append(remove);queued.append(li);
+    }
+    output.value=JSON.stringify([...new Map([...catalogRows,...drafts].map(item=>[item.url,item])).values()],null,2);
+    notes.hidden=copy.hidden=!drafts.length;
+  };
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const row=linkRow({title:inputs[0].value,url:inputs[1].value});
+    if(!row){result.textContent='กรอกชื่อและใช้ลิงก์ https:// ที่เปิดได้';return;}
+    try {
+      const drafts=getDrafts().filter(d=>d.url!==row.url);
+      if(drafts.length>=100){result.textContent='ลบร่างเก่าก่อนเพิ่มรายการใหม่';return;}
+      localStorage.setItem(draftKey,JSON.stringify([...drafts,row]));
+      form.reset(); refresh(); result.textContent='บันทึกร่างบนเครื่องนี้แล้ว ยังไม่ขึ้นหน้าร้าน';
+    } catch {result.textContent='เบราว์เซอร์นี้บันทึกร่างไม่ได้';}
+  });
+  refresh();
+  showPanel('ร่างลิงก์แอป',element('p','ร่างอยู่บนเครื่องนี้เท่านั้น ถ้าต้องการให้ทุกคนเห็น ให้นำรายการไปอัปเดตไฟล์ apps/catalog.json ใน GitHub','muted'),form,result,queued,notes,copy);
+}
+select('draft-link').addEventListener('click',openLinkDraft);
+void loadLinks();

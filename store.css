@@ -64,3 +64,40 @@ dialog::backdrop { background: #26104f99; }
 
 .tool-hub { margin-block: 1.5rem; }
 .tool-hub .actions { margin-top: .65rem; }
+
+/* Lavender storefront. Existing application pages keep their own CSS. */
+:root{--accent:#5c2aa4;--muted:#5c4e6b;--ink:#261835;--paper:#f8f2fd;--line:#e4d7ee;color:#261835;background:#f8f2fd}
+body{background:#f8f2fd;color:#261835}
+.top{background:#fcf9ff;border-bottom:1px solid #e4d7ee}
+.brand{color:#28183b}
+.shop-notice{margin:0;padding:.45rem .8rem;text-align:center;background:#eee3f8;color:#523d68;font-size:.83rem}
+.store-intro{margin:clamp(1.35rem,4vw,3rem) 0 .85rem}
+.store-intro h1{margin:.3rem 0 .3rem;font-size:clamp(1.85rem,6vw,3.5rem);line-height:1.2;letter-spacing:-.035em}
+.store-intro .eyebrow{color:#5c2aa4;font-size:.85rem}
+.filters{padding-bottom:.8rem;border-bottom:1px solid #e4d7ee}
+#result{font-size:.86rem}
+.card{background:#fff;border:1px solid #e4d7ee;border-radius:1.2rem;overflow:hidden;padding:1rem}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.card .tile{margin:-1rem -1rem .75rem;display:block;min-height:0;aspect-ratio:1.9;border-radius:0;overflow:hidden;background:#eee3f8}
+.card .tile img{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{font-size:clamp(1.12rem,3vw,1.5rem)}
+.card .tag{color:#482279;background:#efe5f9}
+button,.button{min-height:44px;border-radius:.83rem}
+button:not(.secondary),.button:not(.secondary){background:#5c2aa4;color:#fff}
+button.secondary,.button.secondary{background:#f0e6f9;color:#442075;border-color:#e0d1ee}
+:focus-visible{outline:3px solid #702dc8;outline-offset:2px}
+.tool-hub{margin-block:1.8rem;padding:1rem;border:1px solid #e4d7ee;border-radius:1.2rem;background:#fcf9ff}
+.tool-hub h2{margin-top:0;font-size:1.3rem}
+#draft-link{margin-top:.7rem}
+.app-links,.link-draft-form{display:grid;gap:.65rem;margin:.8rem 0}
+.link-draft-form label{display:grid;gap:.25rem}
+#panel textarea{width:100%;padding:.5rem;display:block}
+[hidden]{display:none!important}
+@media(max-width:460px){
+  .shell{width:calc(100% - 1.5rem)}
+  .bar{gap:.32rem}
+  .bar .brand{font-size:.95rem;gap:.28rem}
+  .bar .brand img{width:29px;height:29px}
+  .bar button,.bar .button{padding:.36rem .44rem;font-size:.8rem}
+  .card .actions button{flex:1}
+}
