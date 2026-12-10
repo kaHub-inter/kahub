@@ -1,4 +1,5 @@
 import {neon} from '@neondatabase/serverless';
 import {orderHandler} from '../orders/core.js';
-const sql=process.env.DATABASE_URL?neon(process.env.DATABASE_URL):null;
-export default orderHandler({sql});
+import {ordersConnection} from '../orders/environment.js';
+const url = ordersConnection();
+export default orderHandler({sql:url ? neon(url) : null});
