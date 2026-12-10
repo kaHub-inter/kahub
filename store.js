@@ -1,6 +1,13 @@
 const LINE_URL = 'https://line.me/R/ti/p/@495hrgqt';
 const products = [
   {
+    id:'taxtidy',name:'TaxTidy · สมุดบันทึกภาษี',category:'การเงินและเอกสาร',
+    artwork:'./artwork/taxtidy.svg',href:'./apps/taxtidy/preview.html',
+    summary:'จดรายรับรายจ่ายและเก็บใบเสร็จให้เป็นที่เดียว สำหรับคนขายของและฟรีแลนซ์',
+    details:'เก็บหลักฐานและเตรียมข้อมูลให้พร้อม โดยไม่ต้องไล่หาจากแชตและแกลเลอรี',
+    price:399, comingSoon:true,
+  },
+  {
     id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและการทำงาน',
     artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
@@ -61,7 +68,8 @@ function productCard(product) {
   art.height = 600;
   tile.append(art);
   const meta = element('div', '', 'meta');
-  meta.append(element('span', 'เว็บแอป', 'tag'));
+  meta.append(element('span', product.comingSoon ? 'ยังไม่เปิดขาย' : 'ใช้ฟรี', 'tag'));
+  if (product.price) meta.append(element('strong', product.price + ' บาท · จ่ายครั้งเดียว'));
   const actions = element('div', '', 'actions');
   actions.append(previewLink(product));
   card.append(tile, meta, element('h3', product.name), element('p', product.summary, 'muted'), actions);
@@ -196,7 +204,7 @@ function renderGlobal(){
   list.replaceChildren(...(nodes.length?nodes:[element('p','ไม่พบแอป ลองคำค้นอื่น เช่น ยา หรือ ไลฟ์สด','muted')]));
   select('global-status').textContent=nodes.length?`พบ ${nodes.length} รายการ`:'ไม่พบแอป';
 }
-function labelForSearch(){return 'เว็บแอป';}
+function labelForSearch(product){return product.comingSoon ? product.price + ' บาท · ยังไม่เปิดขาย' : 'เว็บแอปฟรี';}
 async function loadLinks(){
   select('link-status').textContent='กำลังโหลดลิงก์แอปเพิ่มเติม';
   try{
