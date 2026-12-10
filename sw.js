@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '11';
+const CACHE = PREFIX + '13';
 const SHELL = [
   'index.html', 'account.html', 'manage.html', 'manage.js', 'store.css', 'store.js', 'manifest.webmanifest',
   'ui/manage.css', 'ui/local-app.js', 'ui/export-local.js', 'ui/navigation.css', 'ui/nav.js', 'ui/tokens.css', 'ui/atoms.css', 'ui/molecules.css', 'ui/layouts.css',
@@ -45,6 +45,14 @@ const SHELL = [
   'apps/live/manifest.webmanifest',
   'apps/live/icon-192.png',
   'apps/live/icon-512.png',
+  'apps/myfont/index.html',
+  'apps/myfont/preview.html',
+  'apps/myfont/myfont.css',
+  'apps/myfont/myfont.js',
+  'apps/myfont/manifest.webmanifest',
+  'apps/myfont/icon-192.png',
+  'apps/myfont/icon-512.png',
+  'apps/myfont/pdf-deps.js', 'apps/myfont/pdf-export.js', 'apps/myfont/paper-scanner.js', 'apps/myfont/scan-geometry.mjs',
 ].map(asset => new URL(asset, SCOPE).href);
 
 self.addEventListener('install', event => {
