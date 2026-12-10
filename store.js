@@ -10,14 +10,14 @@ const products = [
   {
     id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและการทำงาน',
     artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
-    price:9, comingSoon:true,
+    price:9,
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
     details:'เลือกบทฝึกตามวัน ฟังประโยคเมื่ออุปกรณ์รองรับ ลองตอบคำถาม และกลับมาฝึกต่อได้บนเครื่องเดิม',
   },
   {
     id:'live-script',name:'ไลฟ์คล่อง 7 วัน',category:'ขายออนไลน์',
     artwork:'./artwork/live.webp',href:'./apps/live/preview.html',
-    price:9, comingSoon:true,
+    price:9,
     summary:'เตรียมสคริปต์เปิดไลฟ์ ตอบคอมเมนต์ และปิดการขายด้วยคำพูดของร้านคุณ',
     details:'เลือกหัวข้อฝึก ใส่ชื่อร้านและสินค้า ปรับบทพูดแล้วคัดลอกไปใช้ได้ แอปนี้เป็นเครื่องมือฝึกบนเว็บ',
   },
@@ -70,7 +70,7 @@ function productCard(product) {
   art.height = 600;
   tile.append(art);
   const meta = element('div', '', 'meta');
-  meta.append(element('span', product.comingSoon ? 'ยังไม่เปิดขาย' : 'ใช้ฟรี', 'tag'));
+  meta.append(element('span', product.comingSoon ? 'ยังไม่เปิดขาย' : 'จ่ายครั้งเดียว', 'tag'));
   if (product.price) meta.append(element('strong', product.price + ' บาท · จ่ายครั้งเดียว'));
   const actions = element('div', '', 'actions');
   actions.append(previewLink(product));
@@ -206,7 +206,7 @@ function renderGlobal(){
   list.replaceChildren(...(nodes.length?nodes:[element('p','ไม่พบแอป ลองคำค้นอื่น เช่น ยา หรือ ไลฟ์สด','muted')]));
   select('global-status').textContent=nodes.length?`พบ ${nodes.length} รายการ`:'ไม่พบแอป';
 }
-function labelForSearch(product){return product.comingSoon ? product.price + ' บาท · ยังไม่เปิดขาย' : 'เว็บแอปฟรี';}
+function labelForSearch(product){return product.comingSoon ? product.price + ' บาท · ยังไม่เปิดขาย' : product.price + ' บาท · จ่ายครั้งเดียว';}
 async function loadLinks(){
   select('link-status').textContent='กำลังโหลดลิงก์แอปเพิ่มเติม';
   try{
