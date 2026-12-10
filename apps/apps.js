@@ -54,6 +54,7 @@ const localDate = () => {
 let records = [];
 let month = localDate().slice(0, 7);
 let timerPanel;
+let practicePage='timer';
 
 function node(tag, label, className) {
   const element = document.createElement(tag);
@@ -203,7 +204,7 @@ function render() {
         {id:record.id,kind:record.kind,date:day,minutes:Math.max(1,Math.round(record.seconds/60)),durationSeconds:record.seconds},...items]);
     });
     const total=visible.reduce((sum,item)=>sum+(Number.isSafeInteger(item.durationSeconds)?item.durationSeconds:Math.round(Number(item.minutes||0)*60)),0);
-    list.append(timerPanel,node('p','เวลาฝึกสะสม '+durationText(total)));
+    list.append(node('p','เวลาฝึกสะสม '+durationText(total),'practice-total'));
   }
   if (key === 'contacts') {
     list.append(node('h2','สายด่วนในประเทศไทย'), ...emergency.map(record => card(record,false)),
@@ -215,7 +216,18 @@ function render() {
   if (key === 'money' || key === 'practice') visible.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
   if (!visible.length) list.append(node('p','ยังไม่มีรายการ เริ่มจากปุ่มด้านบนได้เลย','muted'));
   else list.append(...visible.map(record => card(record)));
-  content.replaceChildren(controls,list);
+  if(key==='practice'){
+    const tabs=node('nav','','practice-switch');
+    tabs.setAttribute('aria-label','มุมมองสมาธิ');
+    for(const [id,label] of [['timer','จับเวลา'],['history','ประวัติ']]){
+      const tab=action(label,()=>{
+        if(practicePage!==id){practicePage=id;render();byId('practice-'+id)?.focus({preventScroll:true});}
+      },'secondary');
+      tab.id='practice-'+id;tab.setAttribute('aria-pressed',String(practicePage===id));tabs.append(tab);
+    }
+    if(practicePage==='timer')content.replaceChildren(tabs,timerPanel);
+    else {add.textContent='เพิ่มบันทึกย้อนหลัง';content.replaceChildren(tabs,controls,list);}
+  } else content.replaceChildren(controls,list);
 }
 function edit(record = {}) {
   byId('editor-title').textContent = record.id ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
@@ -304,8 +316,9 @@ if (app) {
   manifest.href = './' + key + '.webmanifest';
   document.head.append(manifest);
   document.title = app.title + ' | Kahub.biz';
+  if(key==='practice')document.body.classList.add('practice-app');
   byId('title').textContent = app.title;
-  byId('intro').textContent = app.intro + ' ข้อมูลเก็บในเบราว์เซอร์นี้';
+  byId('intro').textContent = key==='practice' ? 'ให้เวลากับตัวเองทีละนิด' : app.intro + ' ข้อมูลเก็บในเบราว์เซอร์นี้';
   try {
     const stored = readAll()[key];
     records = Array.isArray(stored) ? stored : [];

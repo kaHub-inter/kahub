@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '9';
+const CACHE = PREFIX + '10';
 const SHELL = [
   'index.html', 'account.html', 'manage.html', 'manage.js', 'store.css', 'store.js', 'manifest.webmanifest',
   'ui/manage.css', 'ui/local-app.js', 'ui/export-local.js', 'ui/navigation.css', 'ui/nav.js', 'ui/tokens.css', 'ui/atoms.css', 'ui/molecules.css', 'ui/layouts.css',

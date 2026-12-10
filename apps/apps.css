@@ -21,3 +21,35 @@
 .practice-timer{display:grid;gap:.65rem}
 .practice-timer p{margin:0}
 .practice-clock{font-variant-numeric:tabular-nums;font-size:clamp(1.75rem,8vw,3rem);font-weight:750;line-height:1.2;justify-self:start}
+/* Meditation skin: calm, readable and usable without any external images. */
+.practice-app {
+  --paper:#f4f4ef;--surface:#fcfcf8;--ink:#1f3831;--muted:#4c625a;
+  --purple:#28584b;--purple-dark:#214738;--pale:#e2efe7;--border:#cbdcd3;
+  --outline:#779084;--focus:#28584b;
+  background:radial-gradient(ellipse at 48% 18%,#e5efe9 0%,transparent 68%),var(--paper);
+}
+.practice-app .shell.tools {max-width:39rem;padding-top:clamp(1.2rem,4vw,2.1rem)}
+.practice-app .tools>h1 {font-size:clamp(1.48rem,5vw,2.25rem);text-align:center}
+.practice-app .tools>#intro {text-align:center;margin-bottom:1rem}
+.practice-app .mobile-tabs,.practice-app .top {background:#f7faf5}
+.practice-app .button:hover,.practice-app button:not(:disabled):hover {background:#214738;color:#fff}
+.practice-app button.secondary:not(:disabled):hover {background:#d5e9dd;color:#214738}
+.practice-switch{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.32rem;background:#e9f1eb;border-radius:99px;margin:.2rem auto 1.3rem;max-width:27rem}
+.practice-switch button{border:0;border-radius:99px}
+.practice-switch button[aria-pressed=true]{background:var(--purple);color:#fff}
+.practice-space{display:grid;gap:1rem;text-align:center}
+.practice-space h2{font-size:1.16rem}
+.practice-settings{display:grid;grid-template-columns:1fr 1fr;gap:.58rem;text-align:left;max-width:26rem;width:100%;margin-inline:auto}
+.practice-ring{--arc:0deg;justify-self:center;display:grid;place-content:center;gap:.32rem;position:relative;isolation:isolate;
+  width:clamp(190px,66%,258px);aspect-ratio:1;border-radius:50%;border:1px solid #91ae9c;
+  background:radial-gradient(circle,#f9fcf4 18%,#e2efe5 68%,#c6ded2);
+  box-shadow:0 0 0 6px #ecf5ee,0 14px 35px #274a3933}
+.practice-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;z-index:-1;
+  background:conic-gradient(from -90deg,#487e68 var(--arc),#eff6ef 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+.practice-clock{font-size:clamp(1.85rem,8vw,2.6rem);color:var(--ink);justify-self:center}
+.practice-mode{color:var(--muted);font-size:.86rem}
+.practice-actions{justify-content:center;margin-inline:auto;width:min(100%,24rem)}
+.practice-actions button:not(.secondary){padding:.68rem 1.25rem;min-height:50px}
+.practice-note{font-size:.88rem;margin-bottom:.2rem}
+.practice-total{padding:.8rem;background:var(--pale);border-radius:var(--radius);font-weight:650}
