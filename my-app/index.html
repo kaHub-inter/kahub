@@ -16,19 +16,67 @@ body{background:#f7f0fc;color:#271932}
 .mine .profile[hidden],.mine [hidden]{display:none!important}
 .mine .profile img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .mine ul{list-style:none;padding:0}.mine li h2{font-size:1.08rem;margin:0 0 .4rem}
+
+.my-nav-top,.my-nav-dock{display:none}
+.my-nav-top .my-brand{display:flex;align-items:center;gap:.5rem;color:#28143d;font-size:1.12rem;font-weight:850;text-decoration:none;min-height:44px}
+.my-nav-top a,.my-nav-dock a{min-height:44px;display:flex;align-items:center;justify-content:center;padding:.35rem .6rem;border-radius:.75rem;text-decoration:none;color:#62546f;font-weight:700}
+.my-nav-top a[aria-current=page],.my-nav-dock a[aria-current=page]{background:#f0e4ff;color:#542592}
+.mine .account-head{margin:0 0 1.15rem}.mine .account-head p{color:#665574}
+.mine .purchase-list:empty{margin:0}
+.mine .buy-controls{display:flex;gap:.65rem;align-items:end;flex-wrap:wrap}
+.mine .buy-picker{flex:1 1 14rem;min-width:0;display:grid;gap:.25rem}
+.mine select{width:100%;min-height:44px;color:inherit;font:inherit}
+.mine .buy-controls button{margin:0}
+body.my-customer .previous-store{display:none}
+@media(max-width:48.74rem){
+body.my-customer .mine{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body.my-customer .my-nav-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:10;background:#fdfaff;border-top:1px solid #e8def1;padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:4px}
+.my-nav-dock a{display:grid;place-content:center;justify-items:center;gap:3px;min-height:55px;font-size:.81rem;line-height:1.15;text-align:center;padding:4px}
+.my-nav-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+}
+@media(min-width:48.75rem){
+body.my-customer .my-nav-top{display:flex;align-items:center;justify-content:space-between;gap:.85rem;padding:10px max(24px,calc((100% - 70rem)/2));background:#fdfaff;border-bottom:1px solid #e8def1}
+.my-nav-top .my-links{display:flex;gap:.45rem;align-items:center}
+body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
+.mine .purchase-list{display:grid;gap:.7rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style></head><body>
+<nav class="my-nav-top" aria-label="เมนูด้านบน">
+  <a class="my-brand" data-store-link href="/"><img src="/icon.svg" width="30" height="30" alt="">Kahub.biz</a>
+  <div class="my-links"><a data-store-link href="/">หน้าร้าน</a><a data-my-link href="/my-app/?kabiz=published" aria-current="page">แอปของฉัน</a><a href="https://line.me/R/ti/p/@027xedej">ติดต่อร้าน</a></div>
+</nav>
 <main class="mine">
-<a class="button secondary" href="/">‹ กลับหน้าร้าน</a>
-<header><img src="/icon.svg" width="48" height="48" alt=""><div><p class="eyebrow">KAHUB · My App</p><h1>แอปของฉัน</h1></div></header>
+<a class="button secondary previous-store" data-store-link href="/">‹ กลับหน้าร้าน</a>
+<header class="account-head"><img src="/icon.svg" width="44" height="44" alt=""><div><h1>แอปของฉัน</h1><p class="eyebrow">ดูและเปิดแอปที่ซื้อจากบัญชี LINE นี้</p></div></header>
 <section class="card" aria-label="บัญชีและรายการซื้อ">
   <div class="profile" id="profile" hidden><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><strong id="name"></strong></div>
   <p id="status" role="status" aria-live="polite">รายชื่อแอปจะแสดงตามบัญชี LINE ที่ซื้อ</p>
   <button type="button" class="button" id="action" hidden>เข้าสู่ระบบด้วย LINE</button>
   <a class="button secondary" id="open-line" href="https://miniapp.line.me/2013113774-WinH0ikP/my-app/?kabiz=developing">เปิดเวอร์ชันทดสอบใน LINE</a>
 </section>
-<section class="card" id="buy" hidden aria-label="สร้างออเดอร์"><h2>สั่งซื้อแอป</h2><label for="product">เลือกแอป</label><br><select id="product"><option value="">เลือกแอป…</option></select><br><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></section>
+<section class="card" id="buy" hidden aria-label="สร้างออเดอร์"><h2>สั่งซื้อแอป</h2><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></div></section>
 <dialog id="order-dialog"><form method="dialog"><button class="secondary">ปิด</button></form><div id="order-detail"></div></dialog>
-<ul id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
+<ul class="purchase-list" id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
 <p><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
 <noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>
-</main><script type="module" src="./orders.js"></script></body></html>
+
+</main>
+<nav class="my-nav-dock" aria-label="เมนูหลัก Mini App">
+<a data-store-link href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-6h14l2 6M4 11v9h16v-9M9 20v-6h6v6M3 10h18"/></svg>หน้าร้าน</a>
+<a data-my-link href="/my-app/?kabiz=published" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>แอปของฉัน</a>
+<a href="https://line.me/R/ti/p/@027xedej"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3-.5l-5 1 1-4.5A8 8 0 1 1 20 11.5Z M8 11h8"/></svg>ติดต่อร้าน</a>
+</nav>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const mode = params.get('kabiz');
+if (mode === 'published' || mode === 'developing') {
+  const own = params.get('view') === 'owner';
+  document.body.classList.toggle('my-customer', !own);
+  for (const link of document.querySelectorAll('[data-store-link]')) link.href = '/?kabiz=' + mode;
+  for (const link of document.querySelectorAll('[data-my-link]')) link.href = '/my-app/?kabiz=' + mode;
+  if (own) {
+    document.querySelector('.eyebrow').textContent = 'ตรวจและจัดการออเดอร์ Kahub';
+  }
+}
+</script>
+<script type="module" src="./orders.js"></script></body></html>
