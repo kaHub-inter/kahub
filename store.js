@@ -184,22 +184,63 @@ select('count').textContent = cart.size;
 select('cart').hidden = !products.some(p => p.status === 'ready');
 renderCatalog();
 
-let installPrompt;
+// Chrome presents the install confirmation only after a person taps a control.
+let installPrompt, installBusy = false, installedThisSession = false;
+const homeInstall = select('home-install'), desktopInstall = select('install');
+const displayMode = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay)');
+const isAndroid = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+const isInstalled = () => installedThisSession || displayMode.matches || navigator.standalone === true;
+function refreshInstallControls() {
+  const unavailable = isInstalled();
+  homeInstall.hidden = unavailable || !isAndroid;
+  desktopInstall.hidden = unavailable || !installPrompt;
+  for (const control of [homeInstall, desktopInstall]) control.disabled = installBusy;
+}
+function installHelp() {
+  const steps=element('ol','','install-steps');
+  for (const text of ['เปิด app.kahub.biz ใน Chrome โดยตรง', 'กดเมนูสามจุด ⋮ ข้างแถบที่อยู่', 'เลือก «ติดตั้งและสร้างทางลัด» แล้วกด «ติดตั้ง»']) {
+    steps.append(element('li',text));
+  }
+  showPanel('ติดตั้ง Kahub บน Android',element('p','ถ้าเปิดจาก LINE ให้เลือก «เปิดใน Chrome» ก่อนค่ะ','muted'),steps);
+}
+async function requestInstall() {
+  if (installBusy || isInstalled()) return;
+  const prompt = installPrompt;
+  if (!prompt) { if (isAndroid) installHelp(); return; }
+  installPrompt = undefined;
+  installBusy = true;
+  refreshInstallControls();
+  try {
+    const response = await prompt.prompt();
+    const selection = response?.outcome ? response : await prompt.userChoice;
+    if (selection?.outcome === 'accepted') {
+      installedThisSession = true;
+      const status=select('install-status');
+      status.dataset.tone='good'; status.textContent='ยืนยันการติดตั้งแล้ว เปิด Kahub ได้จากไอคอนบนเครื่อง';
+    }
+  } catch {
+    if(isAndroid) installHelp();
+  } finally {
+    installBusy=false;
+    refreshInstallControls();
+  }
+}
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
+  if (isInstalled()) return;
   installPrompt = event;
-  select('install').hidden = false;
-});
-select('install').addEventListener('click', async () => {
-  const prompt = installPrompt;
-  installPrompt = undefined;
-  select('install').hidden = true;
-  if (prompt) await prompt.prompt();
+  refreshInstallControls();
 });
 window.addEventListener('appinstalled', () => {
-  installPrompt = undefined;
-  select('install').hidden = true;
+  installedThisSession = true; installPrompt = undefined;
+  const status=select('install-status');
+  status.dataset.tone='good'; status.textContent='ติดตั้ง Kahub แล้ว';
+  refreshInstallControls();
 });
+displayMode.addEventListener?.('change', refreshInstallControls);
+homeInstall.addEventListener('click', requestInstall);
+desktopInstall.addEventListener('click', requestInstall);
+refreshInstallControls();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Kahub service worker', error));
 }

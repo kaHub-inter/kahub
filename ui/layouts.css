@@ -54,3 +54,9 @@ nav.actions{gap:.18rem}
 .back-link{margin-bottom:.75rem}
 .additional-apps{margin-top:.8rem}
 .app-icon.practice{background:#e8e2fa}.app-icon.health{background:#f5e5f0}.app-icon.money{background:#e3edf9}.app-icon.contacts{background:#f2e5fa}
+
+.home-install:has(.install-action[hidden]):has(.feedback:empty){display:none}
+.home-install .install-action{background:transparent;color:var(--purple-dark);text-decoration:underline;text-underline-offset:.24em;min-height:44px;margin-inline:auto}
+.home-install .install-action:hover:not(:disabled){background:var(--pale);color:var(--purple-dark)}
+.install-steps{margin:.2rem 0;padding-inline-start:1.4rem}
+.install-steps li+li{margin-top:.4rem}
