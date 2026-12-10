@@ -26,7 +26,9 @@ body{background:#f7f0fc;color:#271932}
   <button type="button" class="button" id="action" hidden>เข้าสู่ระบบด้วย LINE</button>
   <a class="button secondary" id="open-line" href="https://miniapp.line.me/2013113774-WinH0ikP/my-app/?kabiz=developing">เปิดเวอร์ชันทดสอบใน LINE</a>
 </section>
+<section class="card" id="buy" hidden aria-label="สร้างออเดอร์"><h2>สั่งซื้อแอป</h2><label for="product">เลือกแอป</label><br><select id="product"><option value="">เลือกแอป…</option></select><br><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></section>
+<dialog id="order-dialog"><form method="dialog"><button class="secondary">ปิด</button></form><div id="order-detail"></div></dialog>
 <ul id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
 <p><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
 <noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>
-</main><script type="module" src="./my-app.js"></script></body></html>
+</main><script type="module" src="./orders.js"></script></body></html>

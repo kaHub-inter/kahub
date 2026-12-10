@@ -1,1 +1,1 @@
-{"name":"kahub-storefront","private":true,"type":"module","dependencies":{"@vercel/functions":"3.12.2"}}
+{"name":"kahub-storefront","private":true,"type":"module","dependencies":{"@neondatabase/serverless":"1.2.2","@vercel/functions":"3.12.2"},"devDependencies":{"@electric-sql/pglite":"0.6.3"},"scripts":{"test:mini-orders":"node orders/selftest.mjs"}}

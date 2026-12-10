@@ -21,6 +21,18 @@ export async function verifyCode(code, id){
 const redirect=(path,status=303,headers={}) => new Response(null,{status,headers:{Location:path,'Cache-Control':'private, no-store',...headers}});
 const error=(msg,status) => new Response(msg,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
 const cookieFrom=(h,name)=>h?.split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
+async function verifyLineGrant(value,id,secret=process.env.KAHUB_ORDERS_SECRET){
+  if(!secret||secret.length<48||!['developing','published'].includes(process.env.KAHUB_ORDERS_MODE))return false;
+  const m=/^(\d{10})\.([a-f0-9]{64})$/.exec(value||'');
+  const now=Math.floor(Date.now()/1000);
+  if(!m||Number(m[1])<=now||Number(m[1])>now+605)return false;
+  try{
+    const enc=new TextEncoder();
+    const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+    const sig=Uint8Array.from(m[2].match(/../g),v=>parseInt(v,16));
+    return await crypto.subtle.verify('HMAC',key,sig,enc.encode('grant:v2:'+id+':'+m[1]));
+  }catch{return false;}
+}
 export async function routePayment(request){
   const url=new URL(request.url);
   let path;
@@ -51,6 +63,7 @@ export async function routePayment(request){
   if(legacy)id=legacy[1];
   if(!id)return null;
   if(request.method!=='GET'&&request.method!=='HEAD')return error('ไม่รองรับคำขอ',405);
-  if(!await verifyCode(cookieFrom(request.headers.get('cookie'),cookieName(id)),id))return redirect('/apps/checkout.html?app='+id,302);
+  const cookie=request.headers.get('cookie');
+  if(!await verifyCode(cookieFrom(cookie,cookieName(id)),id) && !await verifyLineGrant(cookieFrom(cookie,'kahub_line_v2_'+id),id))return redirect('/apps/checkout.html?app='+id,302);
   return 'pass-paid';
 }
