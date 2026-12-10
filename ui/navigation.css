@@ -1,4 +1,4 @@
-/* The same address and content use two navigation shells. */
+/* Browser keeps web navigation; only an installed app window enables the mobile dock. */
 .mobile-tabs {display:none}
 @media (max-width:47.99rem), (display-mode:standalone) and (pointer:coarse) {
   body.dock-ready{--dock-height:4rem;padding-bottom:calc(var(--dock-height) + env(safe-area-inset-bottom,0px) + .45rem)}

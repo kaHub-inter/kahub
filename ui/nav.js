@@ -22,7 +22,13 @@ if (dock) {
   }
   activeTab();
   window.addEventListener('hashchange',activeTab);
-  dock.hidden=false;
-  document.body.classList.add('dock-ready');
+  const appWindow=window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)');
+  function setAppNavigation(){
+    const inApp=appWindow.matches||navigator.standalone===true;
+    dock.hidden=!inApp;
+    document.body.classList.toggle('dock-ready',inApp);
+  }
+  appWindow.addEventListener?.('change',setAppNavigation);
+  setAppNavigation();
 }
 

@@ -60,3 +60,18 @@ nav.actions{gap:.18rem}
 .home-install .install-action:hover:not(:disabled){background:var(--pale);color:var(--purple-dark)}
 .install-steps{margin:.2rem 0;padding-inline-start:1.4rem}
 .install-steps li+li{margin-top:.4rem}
+
+/* On an Android browser, keep the install action within thumb reach. */
+@media(max-width:47.99rem){
+  body:has(#home:not([hidden]) #home-install:not([hidden])){padding-bottom:calc(4.2rem + env(safe-area-inset-bottom,0px))}
+  #home .home-install:has(.install-action:not([hidden])){
+    position:fixed;inset-inline:0;bottom:0;z-index:7;
+    padding:.38rem 1rem calc(.48rem + env(safe-area-inset-bottom,0px));
+    background:#fdfaff;border-top:1px solid var(--border);
+  }
+  #home .home-install .install-action{
+    display:flex;width:min(100%,24rem);min-height:50px;
+    background:var(--purple);color:#fff;text-decoration:none;
+  }
+  #home .home-install .install-action:not(:disabled):hover{background:var(--purple-dark)}
+}

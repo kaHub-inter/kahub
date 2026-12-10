@@ -187,7 +187,7 @@ renderCatalog();
 // Chrome presents the install confirmation only after a person taps a control.
 let installPrompt, installBusy = false, installedThisSession = false;
 const homeInstall = select('home-install'), desktopInstall = select('install');
-const displayMode = window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: window-controls-overlay)');
+const displayMode = window.matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay)');
 const isAndroid = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
 const isInstalled = () => installedThisSession || displayMode.matches || navigator.standalone === true;
 function refreshInstallControls() {
