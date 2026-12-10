@@ -45,6 +45,20 @@ body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
 .kahub-line .line-shop-featured{display:block;margin-top:1rem}
 .kahub-line #global-results:not([hidden])+.line-shop-featured{display:none}
 }
+
+.line-welcome{display:none}
+@media(max-width:48.74rem){
+.kahub-line:has(#home:not([hidden])) .line-shop-account{display:none}
+.kahub-line .home-brand,.kahub-line .home-intro{display:none}
+.kahub-line .line-welcome:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(11px,3.8vw,18px);padding:clamp(13px,4vw,20px);border:1px solid #d9bdf6;border-radius:19px;background:linear-gradient(135deg,#f2e7fd,#fbf7ff);text-align:left}
+.line-welcome-photo,.line-welcome-placeholder{width:clamp(51px,16vw,71px);height:clamp(51px,16vw,71px);border:3px solid #fff;border-radius:50%;box-sizing:border-box}
+.line-welcome-photo{object-fit:cover}.line-welcome-placeholder{display:grid;place-items:center;background:#e9d8fc;color:#632eaa;font-weight:850;font-size:1.25rem}
+.line-welcome-photo[hidden],.line-welcome-placeholder[hidden],.line-welcome-action[hidden]{display:none!important}
+.line-welcome-eyebrow{font-size:.82rem;line-height:1.35;color:#5b2a98;font-weight:750;margin:0 0 .22rem}
+.line-welcome h1{font-size:clamp(1.25rem,5vw,1.7rem);line-height:1.24;color:#2c123f;overflow-wrap:anywhere;margin:0 0 .28rem;letter-spacing:0}
+.line-welcome-caption{margin:0;color:#675773;font-size:.88rem;line-height:1.45}
+.line-welcome-action{margin:.45rem 0 0;min-height:44px;padding:4px 9px;color:#53288b;border:1px solid #d9bdf6;border-radius:.7rem;background:#fff;font:inherit;font-size:.85rem;cursor:pointer}
+}
 </style>
 </head>
 <body>
@@ -64,6 +78,16 @@ body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
       <div class="home-content">
         <div class="home-brand"><img src="./icon.svg" width="54" height="54" alt=""><h1 id="home-title">Kahub.biz</h1></div>
         <p class="muted home-intro">หาแอปที่ช่วยให้งานง่ายขึ้น</p>
+        <section class="line-welcome" id="line-welcome" aria-label="การ์ดต้อนรับ KaHub" hidden>
+          <span class="line-welcome-placeholder" id="welcome-placeholder" aria-hidden="true">K</span>
+          <img class="line-welcome-photo" id="welcome-photo" width="68" height="68" alt="" referrerpolicy="no-referrer" hidden>
+          <div>
+            <p class="line-welcome-eyebrow">ยินดีต้อนรับสู่ KaHub</p>
+            <h1 id="welcome-greeting">สวัสดีค่ะ</h1>
+            <p class="line-welcome-caption">เลือกแอปที่ช่วยให้งานง่ายขึ้น</p>
+            <button class="line-welcome-action" id="welcome-action" type="button" hidden>เข้าสู่ระบบด้วย LINE</button>
+          </div>
+        </section>
         <form id="global-search" role="search">
           <label for="global-query" class="sr-only">ค้นหาแอปและสินค้า</label>
           <div class="home-search-field">
@@ -152,6 +176,18 @@ body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
   ]);
   if (ids.has(mode)) {
     document.body.classList.add('kahub-line');
+    const welcome = document.getElementById('line-welcome');
+    const welcomeGreeting = document.getElementById('welcome-greeting');
+    const welcomePhoto = document.getElementById('welcome-photo');
+    const welcomePlaceholder = document.getElementById('welcome-placeholder');
+    const welcomeAction = document.getElementById('welcome-action');
+    welcome.hidden = false;
+    welcomePhoto.addEventListener('error', () => {welcomePhoto.hidden = true;welcomePlaceholder.hidden = false;});
+    welcomeAction.addEventListener('click', () => button.click());
+    function syncWelcomeAction() {
+      welcomeAction.textContent = button.textContent;
+      welcomeAction.hidden = button.hidden;
+    }
     const accountHeader = document.createElement('header');
     accountHeader.className = 'line-shop-header';
     accountHeader.innerHTML = '<a class="line-shop-brand" href="#"><img src="./icon.svg" width="30" height="30" alt="">Kahub.biz</a><div class="line-shop-top-links"><a class="tap-link" href="#free">แอป Kahub</a><a class="tap-link" href="#catalog">ดูร้าน</a></div>';
@@ -228,11 +264,13 @@ body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
       button.textContent = 'ลองอีกครั้ง';
       button.onclick = connect;
       button.hidden = false;
+      syncWelcomeAction();
     }
     async function connect() {
       if (running) return;
       running = true;
       button.hidden = true;
+      syncWelcomeAction();
       status.textContent = 'กำลังเชื่อมต่อ LINE…';
       try {
         const liff = await loadSDK();
@@ -247,11 +285,14 @@ body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
               catch { status.textContent = 'เปิดหน้าเข้าสู่ระบบไม่ได้ ลองอีกครั้งได้ค่ะ'; }
             };
             button.hidden = false;
+            syncWelcomeAction();
           }
           return;
         }
         const profile = await liff.getProfile();
-        name.textContent = profile.displayName || 'บัญชี LINE';
+        const displayName = (profile.displayName || '').trim();
+        name.textContent = displayName || 'บัญชี LINE';
+        welcomeGreeting.textContent = displayName ? 'สวัสดีค่ะ ' + displayName : 'สวัสดีค่ะ';
         status.textContent = 'สวัสดี ' + (profile.displayName || 'คุณลูกค้า');
         let picture;
         try { picture = new URL(profile.pictureUrl); } catch {}
@@ -259,6 +300,9 @@ body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
           avatar.src = picture.href;
           avatar.hidden = false;
           placeholder.hidden = true;
+          welcomePhoto.hidden = false;
+          welcomePlaceholder.hidden = true;
+          welcomePhoto.src = picture.href;
         }
       } catch {
         status.textContent = 'ยังแสดงโปรไฟล์ LINE ไม่ได้ แต่เลือกดูแอปได้ตามปกติ';
