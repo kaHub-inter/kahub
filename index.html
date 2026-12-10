@@ -107,5 +107,91 @@
 <noscript><p class="shell">เปิด JavaScript เพื่อค้นหา หรือ <a href="./apps/">ไปที่รวมแอป</a></p></noscript>
 <nav class="mobile-tabs" data-mobile-tabs aria-label="เมนูหลักบนมือถือ" hidden></nav>
 <script type="module" src="./ui/nav.js"></script>
+<script type="module">
+  // LINE endpoints: /?kabiz=developing and /?kabiz=published.
+  const mode = new URL(location.href).searchParams.get('kabiz');
+  const ids = new Map([
+    ['developing', '2013113774-WinH0ikP'],
+    ['published', '2013113776-uTfDKfSa'],
+  ]);
+  if (ids.has(mode)) {
+    const panel = document.createElement('section');
+    panel.setAttribute('aria-label', 'โปรไฟล์ LINE');
+    panel.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;padding:.75rem;margin:.5rem 0;text-align:center;overflow-wrap:anywhere';
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.style.minHeight = '44px';
+    button.hidden = true;
+    const avatar = document.createElement('img');
+    avatar.width = 40;
+    avatar.height = 40;
+    avatar.alt = '';
+    avatar.style.cssText = 'border-radius:50%;object-fit:cover';
+    avatar.referrerPolicy = 'no-referrer';
+    avatar.hidden = true;
+    avatar.addEventListener('error', () => { avatar.hidden = true; });
+    panel.append(avatar, status, button);
+    document.querySelector('#main').prepend(panel);
+    const loginURL = new URL('/', location.origin);
+    loginURL.searchParams.set('kabiz', mode);
+    let running = false;
+    let sdkReady;
+    function loadSDK() {
+      if (!sdkReady) sdkReady = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
+        script.referrerPolicy = 'no-referrer';
+        script.onload = () => window.liff ? resolve(window.liff) : reject();
+        script.onerror = () => { script.remove(); reject(); };
+        document.head.append(script);
+      }).catch(error => { sdkReady = null; throw error; });
+      return sdkReady;
+    }
+    function retry() {
+      button.textContent = 'ลองอีกครั้ง';
+      button.onclick = connect;
+      button.hidden = false;
+    }
+    async function connect() {
+      if (running) return;
+      running = true;
+      button.hidden = true;
+      status.textContent = 'กำลังเชื่อมต่อ LINE…';
+      try {
+        const liff = await loadSDK();
+        await liff.init({liffId: ids.get(mode)});
+        if (!liff.isLoggedIn()) {
+          status.textContent = 'เข้าสู่ระบบเพื่อแสดงโปรไฟล์ LINE';
+          if (!liff.isInClient()) {
+            button.textContent = 'เข้าสู่ระบบด้วย LINE';
+            button.onclick = () => {
+              try { liff.login({redirectUri: loginURL.href}); }
+              catch { status.textContent = 'เปิดหน้าเข้าสู่ระบบไม่ได้ ลองอีกครั้งได้ค่ะ'; }
+            };
+            button.hidden = false;
+          }
+          return;
+        }
+        const profile = await liff.getProfile();
+        status.textContent = 'สวัสดี ' + (profile.displayName || 'คุณลูกค้า');
+        let picture;
+        try { picture = new URL(profile.pictureUrl); } catch {}
+        if (picture?.protocol === 'https:' && ['profile.line-scdn.net','profile.line-apps.com'].includes(picture.hostname)) {
+          avatar.src = picture.href;
+          avatar.hidden = false;
+        }
+      } catch {
+        status.textContent = 'ยังแสดงโปรไฟล์ LINE ไม่ได้ แต่เลือกดูแอปได้ตามปกติ';
+        retry();
+      } finally {
+        running = false;
+      }
+    }
+    connect();
+  }
+</script>
 </body>
 </html>
