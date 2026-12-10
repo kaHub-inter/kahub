@@ -6,7 +6,7 @@ if (dock) {
     {id:'home',label:'หน้าแรก',href:root.href,icon:'<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>'},
     {id:'free',label:'แอป',href:root.href+'#free',icon:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>'},
     {id:'catalog',label:'ร้าน',href:root.href+'#catalog',icon:'<path d="M4 8h16l1 12H3z M9 9V6a3 3 0 0 1 6 0v3"/>'},
-    {id:'line',label:'LINE',href:'https://line.me/R/ti/p/@495hrgqt',icon:'<path d="M21 11.5c0 4-4 7-9 7l-4.5 2 .6-2.8C5 16.5 3 14.2 3 11.5 3 7.5 7 5 12 5s9 2.5 9 6.5Z M8 11h8"/>'},
+    {id:'line',label:'LINE',href:'https://line.me/R/ti/p/@027xedej',icon:'<path d="M21 11.5c0 4-4 7-9 7l-4.5 2 .6-2.8C5 16.5 3 14.2 3 11.5 3 7.5 7 5 12 5s9 2.5 9 6.5Z M8 11h8"/>'},
   ];
   for (const tab of tabs) {
     const link=document.createElement('a');link.className='mobile-tab';link.href=!dock.dataset.current&&tab.id!=='line'?(tab.id==='home'?'#':'#'+tab.id):tab.href;link.dataset.tab=tab.id;
