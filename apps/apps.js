@@ -1,3 +1,4 @@
+import {createPracticeTimer,durationText} from './practice-timer.js';
 const apps = {
   certificates: {
     title: 'สมุดใบประกาศแห่งความภาคภูมิใจ',
@@ -52,6 +53,7 @@ const localDate = () => {
 };
 let records = [];
 let month = localDate().slice(0, 7);
+let timerPanel;
 
 function node(tag, label, className) {
   const element = document.createElement(tag);
@@ -110,7 +112,7 @@ function save(update) {
 function fieldValue(record, field) {
   const value = record[field];
   if (field === 'amount') return baht.format(Number(value));
-  if (field === 'minutes') return `${value} นาที`;
+  if (field === 'minutes') return Number.isSafeInteger(record.durationSeconds) ? durationText(record.durationSeconds) : `${value} นาที`;
   if (field === 'when' && value && Number.isFinite(new Date(value).getTime())) return dates.format(new Date(value));
   return value;
 }
@@ -193,7 +195,16 @@ function render() {
     list.append(node('p',`รายรับ ${baht.format(income/100)} · รายจ่าย ${baht.format(expense/100)} · คงเหลือ ${baht.format((income-expense)/100)}`));
     if (visible.some(item => !item.date)) list.append(node('p','แก้ไขวันที่ของรายการเก่าเพื่อรวมเข้ายอดประจำเดือน','muted'));
   }
-  if (key === 'practice') list.append(node('p',`เวลาฝึกสะสม ${visible.reduce((sum,item) => sum + Number(item.minutes || 0),0)} นาที`));
+  if (key === 'practice') {
+    timerPanel ??= createPracticeTimer(record=>{
+      const date=new Date(record.startedAt);
+      const day=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      return save(items=>items.some(item=>item.id===record.id)?items:[
+        {id:record.id,kind:record.kind,date:day,minutes:Math.max(1,Math.round(record.seconds/60)),durationSeconds:record.seconds},...items]);
+    });
+    const total=visible.reduce((sum,item)=>sum+(Number.isSafeInteger(item.durationSeconds)?item.durationSeconds:Math.round(Number(item.minutes||0)*60)),0);
+    list.append(timerPanel,node('p','เวลาฝึกสะสม '+durationText(total)));
+  }
   if (key === 'contacts') {
     list.append(node('h2','สายด่วนในประเทศไทย'), ...emergency.map(record => card(record,false)),
       link('ที่มาหมายเลขฉุกเฉิน', 'https://www.tourismthailand.org/Plan-Your-Trip/Useful-Call', ''),
@@ -258,6 +269,7 @@ function edit(record = {}) {
         else if (type !== 'file') updated[name] = input.value.trim();
         if (input.required && !updated[name]) throw Error('กรุณากรอกข้อมูลที่จำเป็นให้ครบ');
       }
+      if (key === 'practice' && Number.isSafeInteger(record.durationSeconds) && Number(updated.minutes)!==Number(record.minutes)) updated.durationSeconds=Math.round(updated.minutes*60);
       if (key === 'contacts' && !contactCall(updated)) throw Error('กรุณาตรวจสอบเบอร์โทร');
       if (key === 'certificates') {
         delete updated.imageData;

@@ -1,10 +1,11 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '8';
+const CACHE = PREFIX + '9';
 const SHELL = [
   'index.html', 'account.html', 'manage.html', 'manage.js', 'store.css', 'store.js', 'manifest.webmanifest',
-  'ui/manage.css', 'ui/navigation.css', 'ui/nav.js', 'ui/tokens.css', 'ui/atoms.css', 'ui/molecules.css', 'ui/layouts.css',
-  'apps/index.html', 'apps/apps.css', 'apps/apps.js',
+  'ui/manage.css', 'ui/local-app.js', 'ui/export-local.js', 'ui/navigation.css', 'ui/nav.js', 'ui/tokens.css', 'ui/atoms.css', 'ui/molecules.css', 'ui/layouts.css',
+  'apps/index.html', 'apps/apps.css', 'apps/apps.js', 'apps/practice-timer.js',
+  'apps/english.html', 'apps/english.js', 'apps/english-content.js', 'apps/live.html', 'apps/live.js',
   'apps/certificates.webmanifest', 'apps/practice.webmanifest', 'apps/health.webmanifest', 'apps/money.webmanifest', 'apps/contacts.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'artwork/english.webp', 'artwork/live.webp', 'apps/catalog.json',
 ].map(asset => new URL(asset, SCOPE).href);

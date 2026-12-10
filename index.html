@@ -21,7 +21,6 @@
         <button type="button" id="install" class="secondary" hidden>ติดตั้ง</button>
         <a class="tap-link" href="#free">ใช้ฟรี</a>
         <a class="tap-link" href="#catalog">ร้าน</a>
-        <button type="button" id="cart" class="secondary" hidden>ตะกร้า <span id="count">0</span></button>
       </nav>
     </div>
   </header>
@@ -82,14 +81,14 @@
       </div>
       <p id="link-status" class="sr-only" role="status"></p>
       <div id="external-apps" class="app-grid additional-apps" hidden></div>
+      <a class="tap-link back-link" href="./account.html">ดาวน์โหลดสำเนาข้อมูลบนเครื่อง</a>
     </section>
     <section id="catalog" class="shop-section browse-page" aria-labelledby="catalog-title" hidden>
       <a class="tap-link back-link desktop-back" href="#">กลับหน้าแรก</a>
-      <div class="section-heading"><div><h1 id="catalog-title" tabindex="-1">ร้าน Kahub</h1><p class="muted">ลองเดโมก่อน ยังไม่เปิดรับชำระเงิน</p></div></div>
-      <div class="filters">
+      <div class="section-heading"><div><h1 id="catalog-title" tabindex="-1">ร้าน Kahub</h1><p class="muted">เว็บแอปฝึกทักษะ เปิดใช้ได้ฟรี</p></div></div>
+      <div class="filters catalog-filters">
         <label class="search-field">ค้นหาสินค้า <input id="query" type="search" placeholder="ชื่อสินค้าหรือคำค้น"></label>
         <label>หมวดหมู่ <select id="category"><option value="">ทุกหมวด</option></select></label>
-        <label>สถานะ <select id="availability"><option value="">ทั้งหมด</option><option value="ready">พร้อมขาย</option><option value="sample">ลองเดโม</option></select></label>
       </div>
       <p id="result" class="results-line muted" role="status"></p>
       <div id="products" class="grid"></div>

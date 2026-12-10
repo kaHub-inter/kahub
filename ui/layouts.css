@@ -75,3 +75,6 @@ nav.actions{gap:.18rem}
   }
   #home .home-install .install-action:not(:disabled):hover{background:var(--purple-dark)}
 }
+
+.catalog-filters{grid-template-columns:1fr}
+@media(min-width:35rem){.catalog-filters{grid-template-columns:2fr 1fr}.catalog-filters .search-field{grid-column:auto}}

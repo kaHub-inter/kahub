@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f9f5fd"><meta name="robots" content="noindex"><title>บัญชี | Kahub.biz</title><link rel="stylesheet" href="./store.css"><link rel="icon" href="./icon.svg"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f9f5fd"><meta name="robots" content="noindex"><title>สำเนาข้อมูลบนเครื่อง | Kahub.biz</title><link rel="stylesheet" href="./store.css"><link rel="icon" href="./icon.svg"></head>
 <body>
 <header class="top"><div class="shell bar"><a class="brand" href="./"><img src="./icon.svg" width="36" height="36" alt="">Kahub.biz</a><a class="tap-link" href="./">หน้าหลัก</a></div></header>
 <main class="shell main simple-page">
   <section class="card" aria-labelledby="account-title">
-    <h1 id="account-title">ไม่ต้องมีบัญชีก็ใช้ได้</h1>
-    <p class="muted">ระบบเข้าสู่ระบบยังไม่เปิด แอปฟรีบันทึกข้อมูลในเบราว์เซอร์ที่ใช้งาน</p>
-    <div class="actions"><a class="button" href="./#free">ดูแอปใช้ฟรี</a><a class="tap-link" href="https://line.me/R/ti/p/@495hrgqt" target="_blank" rel="noopener noreferrer">ติดต่อทาง LINE</a></div>
+    <h1 id="account-title">ข้อมูลบนเครื่องนี้</h1>
+    <p class="muted">ข้อมูลที่กรอกในแอปฟรีเก็บในเบราว์เซอร์ที่ใช้งาน ไม่ย้ายข้ามเครื่องอัตโนมัติ และอาจหายเมื่อเคลียร์ข้อมูลเว็บไซต์</p>
+    <p class="muted">ไฟล์อาจมีข้อมูลส่วนตัว เช่น เบอร์โทรหรือรายการเตือน เก็บไว้กับตัวเองนะคะ</p>
+    <div class="actions"><button id="export-local" type="button">ดาวน์โหลดสำเนาข้อมูล</button><a class="tap-link" href="./#free">ดูแอปใช้ฟรี</a><a class="tap-link" href="https://line.me/R/ti/p/@495hrgqt" target="_blank" rel="noopener noreferrer">ติดต่อทาง LINE</a></div>
+    <p id="export-feedback" class="feedback" role="status"></p>
   </section>
 </main>
+<script type="module" src="./ui/export-local.js"></script>
 </body></html>
