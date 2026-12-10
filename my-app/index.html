@@ -29,6 +29,7 @@ body{background:#f7f0fc;color:#271932}
 .mine .buy-controls button{margin:0}
 body.my-customer .previous-store{display:none}
 @media(max-width:48.74rem){
+body.my-customer .mine-help-link{display:none}
 body.my-customer .mine{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body.my-customer .my-nav-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:10;background:#fdfaff;border-top:1px solid #e8def1;padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:4px}
 .my-nav-dock a{display:grid;place-content:center;justify-items:center;gap:3px;min-height:55px;font-size:.81rem;line-height:1.15;text-align:center;padding:4px}
@@ -57,7 +58,7 @@ body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
 <section class="card" id="buy" hidden aria-label="สร้างออเดอร์"><h2>สั่งซื้อแอป</h2><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></div></section>
 <dialog id="order-dialog"><form method="dialog"><button class="secondary">ปิด</button></form><div id="order-detail"></div></dialog>
 <ul class="purchase-list" id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
-<p><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
+<p class="mine-help-link"><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
 <noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>
 
 </main>
