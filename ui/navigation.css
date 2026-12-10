@@ -1,0 +1,15 @@
+/* The same address and content use two navigation shells. */
+.mobile-tabs {display:none}
+@media (max-width:47.99rem), (display-mode:standalone) and (pointer:coarse) {
+  body.dock-ready{--dock-height:4rem;padding-bottom:calc(var(--dock-height) + env(safe-area-inset-bottom,0px) + .45rem)}
+  .dock-ready .desktop-navigation,.dock-ready .desktop-back,.dock-ready .footer{display:none}
+  .dock-ready .mobile-tabs{position:fixed;inset-inline:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.12rem;align-items:center;padding:.18rem max(.36rem,env(safe-area-inset-right,0px)) calc(.28rem + env(safe-area-inset-bottom,0px)) max(.36rem,env(safe-area-inset-left,0px));border-top:1px solid var(--border);background:#fdfaff}
+  .mobile-tab{min-width:44px;min-height:54px;display:grid;justify-items:center;align-content:center;gap:.1rem;padding:.15rem .12rem;border-radius:.7rem;color:var(--muted);font-size:.73rem;font-weight:650;text-decoration:none;text-align:center;line-height:1.24}
+  .mobile-tab-icon{display:grid;align-items:center;justify-items:center;min-height:26px;width:min(100%,55px);border-radius:99px}
+  .mobile-tab-icon svg{height:21px;width:21px}
+  .mobile-tab[aria-current=page]{color:var(--purple-dark);font-weight:800}
+  .mobile-tab[aria-current=page] .mobile-tab-icon{background:var(--pale)}
+  .mobile-tab:focus-visible{outline-offset:-1px}
+  .mobile-tab:active .mobile-tab-icon{background:var(--pale)}
+  .dock-ready .search-home{min-height:min(30rem,68svh)}
+}

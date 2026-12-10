@@ -14,7 +14,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
-  <header class="top" id="section-nav" hidden>
+  <header class="top desktop-navigation" id="section-nav" hidden>
     <div class="shell bar">
       <a class="brand" href="#"><img src="./icon.svg" width="36" height="36" alt="">Kahub.biz</a>
       <nav class="actions" aria-label="เมนู">
@@ -49,7 +49,7 @@
       </div>
     </section>
     <section id="free" class="shop-section browse-page" aria-labelledby="free-title" hidden>
-      <a class="tap-link back-link" href="#">กลับหน้าแรก</a>
+      <a class="tap-link back-link desktop-back" href="#">กลับหน้าแรก</a>
       <div class="section-heading"><div><h1 id="free-title" tabindex="-1">แอปใช้ฟรี</h1><p class="muted">เลือกแล้วเปิดใช้ได้เลย</p></div></div>
       <div class="app-grid" id="free-apps">
         <a class="app-tile" href="./apps/?app=certificates" data-app-search="สมุดใบประกาศแห่งความภาคภูมิใจ รูป หลักสูตร">
@@ -77,7 +77,7 @@
       <div id="external-apps" class="app-grid additional-apps" hidden></div>
     </section>
     <section id="catalog" class="shop-section browse-page" aria-labelledby="catalog-title" hidden>
-      <a class="tap-link back-link" href="#">กลับหน้าแรก</a>
+      <a class="tap-link back-link desktop-back" href="#">กลับหน้าแรก</a>
       <div class="section-heading"><div><h1 id="catalog-title" tabindex="-1">ร้าน Kahub</h1><p class="muted">ลองเดโมก่อน ยังไม่เปิดรับชำระเงิน</p></div></div>
       <div class="filters">
         <label class="search-field">ค้นหาสินค้า <input id="query" type="search" placeholder="ชื่อสินค้าหรือคำค้น"></label>
@@ -95,5 +95,7 @@
   </dialog>
   <p class="sr-only" id="notice" role="status"></p>
 <noscript><p class="shell">เปิด JavaScript เพื่อค้นหา หรือ <a href="./apps/">ไปที่รวมแอป</a></p></noscript>
+<nav class="mobile-tabs" data-mobile-tabs aria-label="เมนูหลักบนมือถือ" hidden></nav>
+<script type="module" src="./ui/nav.js"></script>
 </body>
 </html>

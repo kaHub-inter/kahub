@@ -1,0 +1,17 @@
+.manager{display:grid;gap:1.1rem}
+.manager .manager-intro h1{font-size:clamp(1.48rem,5vw,2rem)}
+.manager .manager-intro p,.manager-drafts>p{margin-top:.25rem}
+.manager-drafts>h2{font-size:1.18rem}
+.form-step{display:grid;gap:.42rem}
+.form-step>label{display:flex;align-items:center;gap:.35rem}
+.step-number{display:grid;place-items:center;min-width:1.38rem;height:1.38rem;background:var(--pale);border-radius:99px;color:var(--purple-dark);font-weight:750;font-size:.77rem}
+.paste-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.38rem}
+.manager .owner-list{margin-top:.68rem}
+.manager .draft-row{gap:.42rem;padding:.82rem}
+.manager .draft-row h3{overflow-wrap:anywhere}
+.draft-domain{overflow-wrap:anywhere;font-size:.83rem}
+.draft-main-actions{display:flex;gap:.36rem;flex-wrap:wrap}
+.manager .draft-main-actions button{min-width:44px}
+.manager .draft-row details summary,.manager .advanced summary{min-height:44px;cursor:pointer;padding:.5rem 0;color:var(--purple-dark);font-weight:650}
+.manager textarea{display:block;min-height:6rem}
+.manager .advanced[open]>*+*{margin-top:.52rem}

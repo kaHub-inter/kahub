@@ -1,62 +1,105 @@
 const $=id=>document.getElementById(id);
 const KEY='kahub-app-link-drafts-v1';
-const form=$('add-link'),message=$('owner-feedback'),output=$('catalog-output');
-let published=null;
+const form=$('add-link'),urlField=$('draft-url'),titleField=$('draft-title'),message=$('owner-feedback'),output=$('catalog-output');
+let published=null,editUrl='',loadError=false;
 function status(text,tone=''){message.dataset.tone=tone;message.textContent=text;}
+function safeUrl(raw){
+  let value=String(raw??'').trim();
+  if(!value||value.length>2048||/\s/.test(value))return null;
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+    if(!/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)+(?:[/?#]|$)/i.test(value))return null;
+    value='https://'+value;
+  }
+  try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password&&url.hostname.includes('.')&&url.href.length<=2048?url:null;}catch{return null;}
+}
 function item(row){
   if(typeof row?.title!=='string'||typeof row?.url!=='string')return null;
-  const title=row.title.trim();
-  if(!title||title.length>90||row.url.length>2048)return null;
-  try{const url=new URL(row.url);return url.protocol==='https:'&&!url.username&&!url.password?{title,url:url.href}:null;}
-  catch{return null;}
+  const title=row.title.trim().replace(/\s+/g,' '),url=safeUrl(row.url);
+  return title&&title.length<=90&&url?{title,url:url.href}:null;
 }
 function get(){
-  try{const data=JSON.parse(localStorage.getItem(KEY)??'[]');return Array.isArray(data)?data.map(item).filter(Boolean):null;}catch{return null;}
+  try{const vals=JSON.parse(localStorage.getItem(KEY)??'[]');return Array.isArray(vals)?vals.map(item).filter(Boolean):null;}
+  catch{return null;}
 }
 function save(rows){localStorage.setItem(KEY,JSON.stringify(rows));}
+function reset(){
+  editUrl='';form.reset();
+  for(const input of [urlField,titleField])input.removeAttribute('aria-invalid');
+  $('owner-title').textContent='เพิ่มแอปใหม่';$('save-draft').textContent='บันทึกร่าง';$('cancel-edit').hidden=true;
+}
+function make(tag,value='',className=''){
+  const el=document.createElement(tag);el.textContent=value;el.className=className;return el;
+}
+function action(label,handler,className='secondary'){
+  const b=make('button',label,className);b.type='button';b.onclick=handler;return b;
+}
+function edit(row){
+  editUrl=row.url;urlField.value=row.url;titleField.value=row.title;
+  $('owner-title').textContent='แก้ไขร่าง';$('save-draft').textContent='บันทึกการแก้ไข';$('cancel-edit').hidden=false;
+  status('กำลังแก้ไข '+row.title);titleField.focus();
+}
+async function copyForChat(row,control){
+  const text='ช่วยเตรียมลงหน้าร้าน Kahub ให้หน่อยค่ะ\nชื่อแอป: '+row.title+'\nลิงก์: '+row.url;
+  try {await navigator.clipboard.writeText(text);control.textContent='คัดลอกแล้ว';status('คัดลอกแล้ว วางในแชตออร่าได้เลย','good');}
+  catch {const field=$('chat-copy');field.value=text;$('chat-copy-field').hidden=false;field.focus();field.select();status('เลือกข้อความให้แล้ว ใช้คำสั่งคัดลอกของเบราว์เซอร์ค่ะ');}
+}
 function render(){
-  const rows=get();const list=$('owner-list');list.replaceChildren();
-  if(!rows){status('อ่านร่างไม่ได้ กรุณาตรวจการตั้งค่าพื้นที่เก็บข้อมูล','error');return;}
-  $("json-field").hidden=$("export-actions").hidden=!rows.length||published===null;
+  const rows=get(), list=$('owner-list');list.replaceChildren();
+  if(!rows){status('อ่านรายการร่างไม่ได้ กรุณาตรวจพื้นที่เก็บข้อมูล','error');return;}
+  $('advanced').hidden=!rows.length||published===null;
   output.value=published===null?'':JSON.stringify([...new Map([...published,...rows].map(r=>[r.url,r])).values()],null,2);
-  if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent='ยังไม่มีร่าง';list.append(p);}
+  if(!rows.length)list.append(make('p','ยังไม่มีร่าง','muted'));
   for(const row of rows){
-    const card=document.createElement('article');card.className='card draft-row';
-    const title=document.createElement('strong');title.textContent=row.title;
-    const link=document.createElement('a');link.className='tap-link';link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='ลองเปิดลิงก์';
-    const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='ลบร่าง';remove.setAttribute('aria-label','ลบร่าง '+row.title);
-    const actions=document.createElement('div');actions.className='actions';actions.append(link,remove);
-    remove.onclick=()=>{
-      const current=get();
-      if(!current){status('อ่านรายการร่างไม่ได้','error');return;}
-      if(!confirm('ลบร่าง '+row.title+' หรือไม่?'))return;
-      try{save(current.filter(r=>r.url!==row.url));render();status('ลบร่างแล้ว','good');form.elements.title.focus();}
+    const card=make('article','','card draft-row');
+    card.append(make('h3',row.title),make('p',new URL(row.url).hostname,'muted draft-domain'));
+    const actions=make('div','','draft-main-actions');
+    const open=make('a','ลองเปิด','button secondary');
+    open.href=row.url;open.target='_blank';open.rel='noopener noreferrer';open.setAttribute('aria-label','ลองเปิด '+row.title);
+    const editButton=action('แก้ไข',()=>edit(row));editButton.setAttribute('aria-label','แก้ไข '+row.title);
+    actions.append(open,editButton);
+    const extras=make('details');extras.append(make('summary','ตัวเลือกเพิ่มเติม'));
+    const extraActions=make('div','','actions');
+    const copy=action('คัดลอกให้ส่งออร่า',()=>copyForChat(row,copy));
+    const del=action('ลบร่าง',()=>{
+      const rows=get();if(!rows){status('อ่านรายการเดิมไม่ได้','error');return;}
+      if(!confirm('ลบร่าง «'+row.title+'» หรือไม่?'))return;
+      try{save(rows.filter(d=>d.url!==row.url));if(editUrl===row.url)reset();render();status('ลบร่างแล้ว','good');urlField.focus();}
       catch{status('ลบร่างไม่ได้ ลองใหม่อีกครั้ง','error');}
-    };
-    card.append(title,actions);list.append(card);
+    });
+    del.setAttribute('aria-label','ลบร่าง '+row.title);extraActions.append(copy,del);extras.append(extraActions);card.append(actions,extras);list.append(card);
   }
 }
-form.addEventListener('input',()=>{form.elements.url.removeAttribute('aria-invalid');});
-form.addEventListener('submit',event=>{
-  event.preventDefault();
-  const next=item({title:form.elements.title.value,url:form.elements.url.value.trim()});const rows=get();
-  if(!next){form.elements.url.setAttribute('aria-invalid','true');status('กรอกชื่อแอปและใช้ลิงก์ https://','error');form.elements.url.focus();return;}
-  if(!rows){status('อ่านรายการเดิมไม่ได้ จึงยังไม่บันทึก','error');return;}
-  if(rows.length>=100&&!rows.some(r=>r.url===next.url)){status('ร่างเต็มแล้ว กรุณาลบร่างก่อนเพิ่มรายการ','error');return;}
-  try{save([...rows.filter(r=>r.url!==next.url),next]);form.reset();render();status('บันทึกร่างบนเครื่องนี้แล้ว','good');form.elements.title.focus();}
+$('paste-url').onclick=async()=>{
+  try{
+    const pasted=(await navigator.clipboard.readText()).trim();const parsed=safeUrl(pasted);
+    if(!parsed){status('ในคลิปบอร์ดยังไม่มีลิงก์ HTTPS ที่ใช้ได้','error');urlField.focus();return;}
+    urlField.value=parsed.href;urlField.removeAttribute('aria-invalid');titleField.focus();status('วางลิงก์แล้ว');
+  }catch{urlField.focus();status('แตะค้างที่ช่องลิงก์แล้วเลือก «วาง» ได้เลยค่ะ');}
+};
+$('cancel-edit').onclick=()=>{reset();status('ยกเลิกการแก้ไขแล้ว');urlField.focus();};
+form.addEventListener('input',e=>e.target.removeAttribute('aria-invalid'));
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const next=item({title:titleField.value,url:urlField.value}),rows=get();
+  if(!safeUrl(urlField.value)){urlField.setAttribute('aria-invalid','true');status('ใส่ลิงก์ที่ขึ้นต้นด้วย https:// หรือชื่อเว็บที่ถูกต้อง','error');urlField.focus();return;}
+  if(!next){titleField.setAttribute('aria-invalid','true');status('ใส่ชื่อแอปก่อนบันทึกร่าง','error');titleField.focus();return;}
+  if(!rows){status('อ่านร่างเดิมไม่ได้ จึงยังไม่บันทึก','error');return;}
+  if(rows.some(d=>d.url===next.url&&d.url!==editUrl)){urlField.setAttribute('aria-invalid','true');status('ลิงก์นี้มีร่างอยู่แล้ว กดแก้ไขจากรายการด้านล่างได้ค่ะ','error');urlField.focus();return;}
+  if(rows.length>=100&&!editUrl){status('ร่างเต็มแล้ว กรุณาลบร่างก่อนเพิ่มรายการ','error');return;}
+  const editing=Boolean(editUrl);
+  try{save([next,...rows.filter(d=>d.url!==editUrl)]);reset();render();status(editing?'บันทึกการแก้ไขแล้ว':'บันทึกร่างแล้ว ยังไม่เผยแพร่','good');}
   catch{status('บันทึกร่างไม่ได้ กรุณาตรวจพื้นที่เก็บข้อมูล','error');}
 });
 $('copy-catalog').onclick=async()=>{
+  if(published===null)return;
   try{await navigator.clipboard.writeText(output.value);status('คัดลอกแล้ว ยังไม่ได้เผยแพร่','good');}
   catch{output.focus();output.select();status('เลือกข้อความแล้ว ใช้คำสั่งคัดลอกในเบราว์เซอร์');}
 };
 render();
 (async()=>{
-  status('กำลังโหลดรายการที่เผยแพร่อยู่…');
   try{
-    const res=await fetch('./apps/catalog.json');
-    if(!res.ok)throw Error();
-    const data=await res.json();if(!Array.isArray(data)||data.some(row=>!item(row)))throw Error();
-    published=data.map(item);render();status('');
-  }catch{status('โหลดแค็ตตาล็อกไม่ได้ ยังบันทึกร่างได้ แต่ปิดการคัดลอกเพื่อป้องกันรายการเดิมหาย','error');}
+    const res=await fetch('./apps/catalog.json');if(!res.ok)throw Error();
+    const data=await res.json();if(!Array.isArray(data)||data.some(r=>!item(r)))throw Error();
+    published=data.map(item);render();
+  }catch{loadError=true;if(!message.textContent)status('ยังร่างได้ แต่โหลดรายการเผยแพร่ไม่สำเร็จ จึงซ่อนตัวเลือก GitHub','error');}
 })();

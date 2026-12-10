@@ -1,23 +1,36 @@
 <!doctype html>
 <html lang="th">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#f9f5fd"><title>ร่างลิงก์แอป | Kahub.biz</title><link rel="stylesheet" href="./store.css"><script type="module" src="./manage.js"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#f9f5fd"><title>เพิ่มแอป | Kahub.biz</title><link rel="stylesheet" href="./store.css"><link rel="stylesheet" href="./ui/manage.css"><script type="module" src="./manage.js"></script></head>
 <body>
 <header class="top"><div class="shell bar"><a class="brand" href="./"><img src="./icon.svg" width="36" height="36" alt="">Kahub.biz</a><a class="tap-link" href="./#free">ดูแอปทั้งหมด</a></div></header>
-<main class="shell main simple-page">
+<main class="shell main simple-page manager">
   <section class="card" aria-labelledby="owner-title">
-    <p class="eyebrow">เครื่องมือเจ้าของร้าน</p>
-    <h1 id="owner-title">ร่างลิงก์แอป</h1>
-    <p class="muted">บันทึกบนเครื่องนี้เท่านั้น ยังไม่อัปเดตหน้าร้าน ต้องใช้สิทธิ์ GitHub เพื่อเผยแพร่</p>
-    <form id="add-link" class="owner-form">
-      <label>ชื่อแอป <input name="title" maxlength="90" required autocomplete="off"></label>
-      <label>ลิงก์แอป <input name="url" type="url" maxlength="2048" placeholder="https://…" required></label>
-      <div class="actions"><button type="submit">บันทึกร่าง</button></div>
+    <div class="manager-intro"><h1 id="owner-title">เพิ่มแอปใหม่</h1><p class="muted">วางลิงก์และตั้งชื่อ ร่างจะยังไม่ขึ้นหน้าร้าน</p></div>
+    <form id="add-link" class="owner-form" novalidate>
+      <div class="form-step">
+        <label for="draft-url"><span class="step-number" aria-hidden="true">1</span> ลิงก์แอป</label>
+        <div class="paste-row"><input id="draft-url" name="url" inputmode="url" type="text" maxlength="2048" placeholder="https://…" required autocomplete="url" aria-describedby="owner-feedback"><button type="button" id="paste-url" class="secondary">วางลิงก์</button></div>
+      </div>
+      <div class="form-step">
+        <label for="draft-title"><span class="step-number" aria-hidden="true">2</span> ชื่อแอป</label>
+        <input id="draft-title" name="title" maxlength="90" required autocomplete="off" placeholder="ชื่อที่ลูกค้าจะเห็น" aria-describedby="owner-feedback">
+      </div>
+      <div class="actions"><button type="submit" id="save-draft">บันทึกร่าง</button><button type="button" class="secondary" id="cancel-edit" hidden>ยกเลิกแก้ไข</button></div>
     </form>
     <p id="owner-feedback" class="feedback" role="status"></p>
-    <div class="owner-list" id="owner-list"></div>
-    <div class="actions" id="export-actions" hidden><button type="button" id="copy-catalog" class="secondary">คัดลอกรายการ JSON</button>
-      <a class="tap-link" href="https://github.com/kaHub-inter/kahub/blob/main/apps/catalog.json" target="_blank" rel="noopener noreferrer">เปิดไฟล์บน GitHub</a></div>
-    <label id="json-field" hidden>รายการสำหรับ GitHub <textarea id="catalog-output" rows="5" readonly></textarea></label>
   </section>
+  <section class="manager-drafts" aria-labelledby="drafts-title">
+    <h2 id="drafts-title">ร่างที่บันทึกไว้</h2>
+    <p class="muted">อยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</p>
+    <div class="owner-list" id="owner-list"></div>
+    <label id="chat-copy-field" hidden>ข้อความสำหรับส่งในแชต<textarea id="chat-copy" rows="4" readonly></textarea></label>
+  </section>
+  <details class="card advanced" id="advanced" hidden>
+    <summary>ตัวเลือก GitHub</summary>
+    <p class="muted">สำหรับเผยแพร่ด้วยบัญชีที่มีสิทธิ์แก้แค็ตตาล็อก</p>
+    <div class="actions"><button type="button" id="copy-catalog" class="secondary">คัดลอก JSON</button>
+      <a class="tap-link" href="https://github.com/kaHub-inter/kahub/blob/main/apps/catalog.json" target="_blank" rel="noopener noreferrer">เปิดไฟล์บน GitHub</a></div>
+    <label for="catalog-output">รายการรวมสำหรับ GitHub</label><textarea id="catalog-output" rows="4" readonly></textarea>
+  </details>
 </main>
 </body></html>
