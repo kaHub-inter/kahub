@@ -11,6 +11,40 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./store.css">
   <script type="module" src="./store.js"></script>
+<style id="kahub-line-responsive">
+.line-shop-header,.line-shop-dock,.line-shop-featured{display:none}
+.kahub-line .line-shop-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px));margin-inline:auto;max-width:72rem;background:#fdfaff;border-bottom:1px solid #e8def1;position:relative;z-index:9}
+.line-shop-brand{display:flex;align-items:center;gap:8px;color:#28143d;font-size:1.13rem;font-weight:850;text-decoration:none;min-height:44px}
+.line-shop-brand img{width:30px;height:30px}
+.line-shop-account{position:relative;min-width:0}
+.line-shop-account summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 7px;border-radius:.75rem;color:#4f2488;cursor:pointer}
+.line-shop-account summary::-webkit-details-marker{display:none}
+.line-shop-account summary:hover{background:#f2e8fb}
+.line-shop-avatar,.line-shop-avatar-placeholder{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.line-shop-avatar-placeholder{display:grid;place-items:center;background:#eee2fc;color:#612c99}
+.line-shop-avatar-placeholder svg,.line-shop-dock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.line-shop-name{max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem;font-weight:700}
+.line-shop-account-panel{margin:0;position:absolute;top:calc(100% + 8px);right:0;width:min(17rem,calc(100vw - 36px));padding:12px;background:white;border:1px solid #e8def1;border-radius:12px;box-shadow:0 8px 28px #3c166a22;overflow-wrap:anywhere}
+.line-shop-account-panel p{margin:0;line-height:1.45}.line-shop-account-panel button:not([hidden]){display:block;margin-top:8px;min-height:44px}
+.kahub-line .line-shop-avatar[hidden],.kahub-line .line-shop-avatar-placeholder[hidden]{display:none!important}
+.kahub-line .desktop-navigation{display:none!important}
+.kahub-line .line-shop-top-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+@media(max-width:48.74rem){
+body.kahub-line{padding-bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+.kahub-line .line-shop-top-links,.kahub-line .desktop-navigation,.kahub-line .line-shop-name,.kahub-line .home-install,.kahub-line .mobile-tabs{display:none!important}
+.kahub-line .line-shop-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:10;background:#fdfaff;border-top:1px solid #e8def1;padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));gap:4px}
+.line-shop-dock a{display:grid;place-content:center;justify-items:center;gap:3px;min-height:55px;border-radius:12px;color:#62546f;text-decoration:none;text-align:center;font-size:.81rem;font-weight:700;line-height:1.15}
+.line-shop-dock a[aria-current=page]{background:#f0e4ff;color:#542592}
+.kahub-line #home.search-home:not([hidden]){display:block;min-height:0;padding:12px 0 4px}
+.kahub-line #home .home-content{margin:0 auto;width:100%;max-width:100%;text-align:left}
+.kahub-line .home-brand{justify-content:flex-start}.kahub-line .home-brand img{display:none}
+.kahub-line .home-brand h1{font-size:clamp(1.35rem,6vw,1.8rem);letter-spacing:normal;line-height:1.17;text-align:left}
+.kahub-line .home-intro{margin:.4rem 0 .75rem;text-align:left}
+.kahub-line .home-actions{margin:.55rem 0 .8rem}
+.kahub-line .line-shop-featured{display:block;margin-top:1rem}
+.kahub-line #global-results:not([hidden])+.line-shop-featured{display:none}
+}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
@@ -52,6 +86,7 @@
         <section id="global-results" class="global-results" aria-labelledby="global-results-title" hidden>
           <h2 id="global-results-title" tabindex="-1">ผลการค้นหา</h2><div id="found-list" class="app-grid"></div>
         </section>
+        <section class="line-shop-featured" aria-labelledby="line-featured-title"><h2 id="line-featured-title">แอปแนะนำ</h2><div class="app-grid" id="line-featured-grid"></div></section>
       </div>
     </section>
     <section id="free" class="shop-section browse-page" aria-labelledby="free-title" hidden>
@@ -115,32 +150,64 @@
     ['published', '2013113776-uTfDKfSa'],
   ]);
   if (ids.has(mode)) {
-    const panel = document.createElement('section');
-    panel.setAttribute('aria-label', 'โปรไฟล์ LINE');
-    panel.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;padding:.75rem;margin:.5rem 0;text-align:center;overflow-wrap:anywhere';
-    const status = document.createElement('span');
-    status.setAttribute('role', 'status');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'secondary';
-    button.style.minHeight = '44px';
-    button.hidden = true;
+    document.body.classList.add('kahub-line');
+    const accountHeader = document.createElement('header');
+    accountHeader.className = 'line-shop-header';
+    accountHeader.innerHTML = '<a class="line-shop-brand" href="#"><img src="./icon.svg" width="30" height="30" alt="">Kahub.biz</a><div class="line-shop-top-links"><a class="tap-link" href="#free">แอป Kahub</a><a class="tap-link" href="#catalog">ดูร้าน</a></div>';
+    const account = document.createElement('details');
+    account.className = 'line-shop-account';
+    const summary = document.createElement('summary');
+    summary.setAttribute('aria-label', 'โปรไฟล์ LINE');
+    summary.innerHTML = '<span class="line-shop-avatar-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>';
+    const placeholder = summary.firstElementChild;
     const avatar = document.createElement('img');
-    avatar.width = 40;
-    avatar.height = 40;
-    avatar.alt = '';
-    avatar.style.cssText = 'border-radius:50%;object-fit:cover';
+    avatar.width = 36; avatar.height = 36; avatar.alt = '';
+    avatar.className = 'line-shop-avatar';
     avatar.referrerPolicy = 'no-referrer';
     avatar.hidden = true;
-    avatar.addEventListener('error', () => { avatar.hidden = true; });
-    panel.append(avatar, status, button);
-    const myApps = document.createElement('a');
-    myApps.className = 'button secondary';
-    myApps.style.minHeight = '44px';
-    myApps.textContent = 'แอปของฉัน';
-    myApps.href = '/my-app/?kabiz=' + encodeURIComponent(mode);
-    panel.append(myApps);
-    document.querySelector('#main').prepend(panel);
+    avatar.addEventListener('error', () => {avatar.hidden = true; placeholder.hidden = false;});
+    const name = document.createElement('span');
+    name.className = 'line-shop-name';
+    name.textContent = 'บัญชี LINE';
+    summary.append(avatar,name);
+    const panel = document.createElement('div');
+    panel.className = 'line-shop-account-panel';
+    const status = document.createElement('p');
+    status.setAttribute('role','status');
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'secondary'; button.hidden = true;
+    panel.append(status,button);
+    const myAppsURL = '/my-app/?kabiz=' + encodeURIComponent(mode);
+    const topMyApps = document.createElement('a');
+    topMyApps.href = myAppsURL;
+    topMyApps.textContent = 'แอปของฉัน';
+    topMyApps.className = 'tap-link';
+    accountHeader.querySelector('.line-shop-top-links').append(topMyApps);
+    account.append(summary,panel);
+    accountHeader.append(account);
+    document.querySelector('#main').before(accountHeader);
+    const dock = document.createElement('nav');
+    dock.className = 'line-shop-dock';
+    dock.setAttribute('aria-label','เมนูหลัก Mini App');
+    const menus = [
+      ['หน้าร้าน','#','M3 10l2-6h14l2 6M4 11v9h16v-9M9 20v-6h6v6M3 10h18'],
+      ['แอปของฉัน',myAppsURL,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+      ['ติดต่อร้าน','https://line.me/R/ti/p/@027xedej','M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3-.5l-5 1 1-4.5A8 8 0 1 1 20 11.5Z M8 11h8'],
+    ];
+    for(const [label, href, icon] of menus){
+      const a=document.createElement('a');
+      a.href=href;
+      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg>';
+      a.append(label);
+      if(href==='#')a.setAttribute('aria-current','page');
+      dock.append(a);
+    }
+    document.body.append(dock);
+    const featured = document.querySelector('#line-featured-grid');
+    for(const path of ['money','practice','myfont']){
+      const tile=document.querySelector('#free-apps a[href="./apps/'+path+'/preview.html"]');
+      if(tile)featured.append(tile.cloneNode(true));
+    }
     const loginURL = new URL('/', location.origin);
     loginURL.searchParams.set('kabiz', mode);
     let running = false;
@@ -170,6 +237,7 @@
         const liff = await loadSDK();
         await liff.init({liffId: ids.get(mode)});
         if (!liff.isLoggedIn()) {
+          name.textContent = 'เข้าสู่ระบบ';
           status.textContent = 'เข้าสู่ระบบเพื่อแสดงโปรไฟล์ LINE';
           if (!liff.isInClient()) {
             button.textContent = 'เข้าสู่ระบบด้วย LINE';
@@ -182,12 +250,14 @@
           return;
         }
         const profile = await liff.getProfile();
+        name.textContent = profile.displayName || 'บัญชี LINE';
         status.textContent = 'สวัสดี ' + (profile.displayName || 'คุณลูกค้า');
         let picture;
         try { picture = new URL(profile.pictureUrl); } catch {}
         if (picture?.protocol === 'https:' && ['profile.line-scdn.net','profile.line-apps.com'].includes(picture.hostname)) {
           avatar.src = picture.href;
           avatar.hidden = false;
+          placeholder.hidden = true;
         }
       } catch {
         status.textContent = 'ยังแสดงโปรไฟล์ LINE ไม่ได้ แต่เลือกดูแอปได้ตามปกติ';
