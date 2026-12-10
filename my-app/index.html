@@ -41,6 +41,28 @@ body.my-customer .my-nav-top{display:flex;align-items:center;justify-content:spa
 body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
 .mine .purchase-list{display:grid;gap:.7rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Cashier sheet only; generic unlock and owner dialogs keep their layout. */
+.mine #order-dialog.payment-sheet{width:min(calc(100vw - 24px),34rem);max-height:calc(100dvh - 24px);max-width:none;padding:0;border:1px solid #e9dff0;border-radius:22px;background:#fff;color:#271932;overscroll-behavior:contain}
+.mine #order-dialog.payment-sheet::backdrop{background:#28173c99}
+.mine .payment-sheet>.order-dismiss{position:absolute;right:12px;top:10px;z-index:1}
+.mine .payment-sheet>.order-dismiss button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;margin:0;border-radius:50%;font-size:1.35rem}
+.mine .payment-flow{padding:16px 18px 0}
+.mine .pay-title{font-size:clamp(1.18rem,5.5vw,1.55rem);line-height:1.25;margin:0 50px 12px 0}
+.mine .pay-summary{display:flex;align-items:center;justify-content:space-between;gap:9px;background:#f1e7fb;border-radius:14px;padding:9px 13px;margin:0 0 13px}
+.mine .pay-summary h3{margin:0;font-size:.99rem}.mine .pay-amount{font-size:1.42rem;line-height:1.15;font-weight:850;color:#501f94;white-space:nowrap}
+.mine .pay-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;margin:0 0 8px}
+.mine .pay-step h3,.mine .pay-step p{margin:0}.mine .pay-step h3{font-size:.98rem}.mine .pay-note{color:#665774;font-size:.81rem;line-height:1.42}
+.mine .pay-step-no{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#efe2fc;color:#51238e;font-weight:800;font-size:.8rem}
+.mine .pay-qr{display:block;width:clamp(216px,64vw,272px);max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;margin:5px auto 7px;border-radius:12px}
+.mine .pay-download{display:flex;justify-content:center;margin:0 0 12px}
+.mine .pay-fallback{margin:0 0 9px;padding-left:32px;color:#665774;font-size:.8rem}
+.mine .pay-fallback summary{cursor:pointer}.mine .pay-fallback p{margin:3px 0;font-variant-numeric:tabular-nums}
+.mine .pay-actions{position:sticky;bottom:0;z-index:1;background:#fff;border-top:1px solid #e9dff0;padding:8px 18px calc(8px + env(safe-area-inset-bottom,0px));margin:0 -18px}
+.mine .pay-actions .button{width:100%;min-height:46px;margin:0;text-align:center}
+.mine .pay-actions .pay-note{text-align:center;margin:3px 0 0}
+@media(max-width:600px){.mine #order-dialog.payment-sheet{width:100%;max-height:94dvh;margin:auto 0 0;border-radius:22px 22px 0 0}}
+@media(max-width:380px){.mine .payment-flow{padding-inline:12px}.mine .pay-actions{margin-inline:-12px;padding-inline:12px}}
 </style></head><body>
 <nav class="my-nav-top" aria-label="เมนูด้านบน">
   <a class="my-brand" data-store-link href="/"><img src="/icon.svg" width="30" height="30" alt="">Kahub.biz</a>
@@ -56,7 +78,7 @@ body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
   <a class="button secondary" id="open-line" href="https://miniapp.line.me/2013113774-WinH0ikP/my-app/?kabiz=developing">เปิดเวอร์ชันทดสอบใน LINE</a>
 </section>
 <section class="card" id="buy" hidden aria-label="สร้างออเดอร์"><h2>สั่งซื้อแอป</h2><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></div></section>
-<dialog id="order-dialog"><form method="dialog"><button class="secondary">ปิด</button></form><div id="order-detail"></div></dialog>
+<dialog id="order-dialog"><form method="dialog" class="order-dismiss"><button class="secondary" aria-label="ปิดหน้าต่าง">×</button></form><div id="order-detail"></div></dialog>
 <ul class="purchase-list" id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
 <p class="mine-help-link"><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
 <noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>

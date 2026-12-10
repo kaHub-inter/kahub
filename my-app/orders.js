@@ -9,7 +9,13 @@ const node=(tag,text)=>{const n=document.createElement(tag); if(text)n.textConte
 function btn(name,cb){const b=node('button',name);b.className='button';b.type='button';b.onclick=cb;return b;}
 function link(name,href){const a=node('a',name);a.className='button secondary';a.href=href;return a;}
 const dialog=el('order-dialog'), detail=el('order-detail');
-function showDialog(...nodes){detail.replaceChildren(...nodes);if(!dialog.open)dialog.showModal();}
+function showDialog(...nodes){
+ const payment=nodes[0]?.classList.contains('payment-flow');
+ dialog.classList.toggle('payment-sheet',Boolean(payment));
+ if(payment) dialog.setAttribute('aria-labelledby','pay-title');
+ else dialog.removeAttribute('aria-labelledby');
+ detail.replaceChildren(...nodes);if(!dialog.open)dialog.showModal();
+}
 async function call(op,data={}){
  const token=liff?.getIDToken();if(!token)throw Error('login_required');
  const r=await fetch('/api/mini-orders',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({mode,op,...data})});
@@ -18,15 +24,28 @@ async function call(op,data={}){
 const messages={not_ready:'ระบบออเดอร์ใหม่ยังไม่เปิดใช้ รหัสเดิมยังใช้จากหน้าร้านได้',owner_only:'หน้านี้สำหรับเจ้าของร้านเท่านั้น',login_required:'กรุณาเปิดผ่าน LINE และอนุญาตให้ยืนยันบัญชี',bank_reference_already_used:'เลขอ้างอิงนี้ถูกใช้ไปแล้ว กรุณาตรวจสลิป',check_reference_and_amount:'ตรวจยอด 9 บาท และกรอกเลขอ้างอิงให้ถูกต้อง',invalid_code:'รหัสไม่ถูกต้อง กรุณาตรวจอีกครั้ง',not_pending:'ออเดอร์นี้ไม่ได้อยู่ในสถานะรอตรวจยอด',not_found:'ไม่พบออเดอร์นี้ในบัญชีของคุณ'};
 const report=e=>msg(messages[e.message]||'ยังเชื่อมต่อระบบออเดอร์ไม่ได้ กรุณาลองอีกครั้ง');
 async function run(f){if(busy)return;busy=true;try{await f()}catch(e){report(e)}finally{busy=false}}
+function paymentStep(number,title,summary){
+ const step=node('div');step.className='pay-step';
+ const badge=node('span',number);badge.className='pay-step-no';badge.setAttribute('aria-hidden','true');
+ const copy=node('div'), info=node('p',summary);info.className='pay-note';copy.append(node('h3',title),info);step.append(badge,copy);return step;
+}
 function showPending(order,test){
  const box=node('div');
- box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id));
- if(test){box.append(node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
- box.append(node('p','โอน 9 บาทหลังตรวจชื่อผู้รับ แล้วส่งสลิปพร้อมเลขออเดอร์ทาง LINE'));
- const image=node('img');image.src='/payment/promptpay-9.png';image.alt='QR พร้อมเพย์ 9 บาท';image.width=176;image.height=176;
- const save=link('บันทึก QR','/payment/promptpay-9.png');save.download='Kahub-PromptPay-9.png';
- const copy=btn('คัดลอกเลขออเดอร์',async()=>{try{await navigator.clipboard.writeText(order.id+' '+order.title);copy.textContent='คัดลอกแล้ว'}catch{copy.textContent='คัดลอกเลขที่แสดงด้านบน'}});
- box.append(image,node('br'),save,copy,link('เปิด LINE เพื่อส่งสลิป','https://line.me/R/ti/p/@027xedej'));showDialog(box);
+ if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
+ box.className='payment-flow';
+ const title=node('h2','ชำระด้วยพร้อมเพย์');title.id='pay-title';title.className='pay-title';
+ const summary=node('div');summary.className='pay-summary';
+ const amount=node('strong','9 บาท');amount.className='pay-amount';summary.append(node('h3',order.title),amount);
+ const image=node('img');image.src='/payment/promptpay-9.png';image.alt='QR พร้อมเพย์ ยอด 9 บาท';image.width=272;image.height=272;image.className='pay-qr';
+ const download=node('div');download.className='pay-download';
+ const save=link('บันทึก QR','/payment/promptpay-9.png');save.download='Kahub-PromptPay-9.png';download.append(save);
+ const fallback=node('details');fallback.className='pay-fallback';fallback.append(node('summary','ดูเลขออเดอร์ (ถ้าต้องใช้)'),node('p',order.id));
+ const draft='แจ้งชำระเงิน KaHub\n'+order.title+' · 9 บาท\nเลขออเดอร์: '+order.id;
+ const actions=node('div');actions.className='pay-actions';
+ const slip=link('ส่งสลิปใน LINE','https://line.me/R/oaMessage/%40027xedej/?'+encodeURIComponent(draft));slip.className='button';
+ const approvalNote=node('p','ตรวจยอดแล้ว เปิดแอปได้ที่ «แอปของฉัน»');approvalNote.className='pay-note';
+ actions.append(slip,approvalNote);
+ box.append(title,summary,paymentStep('1','สแกนหรือบันทึก QR','ตรวจชื่อผู้รับและยอดก่อนโอน'),image,download,paymentStep('2','ส่งสลิปใน LINE','ส่งข้อความที่เตรียมไว้ แล้วแนบรูปสลิป'),fallback,actions);showDialog(box);
 }
 async function open(order,code){const result=await call('open',{id:order.id,code});if(result.url==='/apps/'+order.app+'/')location.assign(result.url);}
 function showCode(order){
