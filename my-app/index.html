@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>แอปของฉัน | KAHUB</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/store.css">
+<style>
+body{background:#f7f0fc;color:#271932}
+.mine{max-width:38rem;margin:auto;padding:1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom))}
+.mine header{display:flex;align-items:center;gap:.75rem;margin:1rem 0 1.4rem}
+.mine h1{margin:0;font-size:clamp(1.65rem,6vw,2.3rem)}
+.mine .eyebrow{margin:0;color:#63246f}.mine p{overflow-wrap:anywhere}
+.mine .card{display:block;background:#fff;border:1px solid #dfcaeb;border-radius:20px;padding:1.05rem 1.15rem;margin-top:.75rem}
+.mine .button,.mine button{min-height:44px;max-width:100%;white-space:normal;margin:.25rem 0}
+.mine .profile{display:flex;align-items:center;gap:.75rem;margin:.2rem 0 .75rem}
+.mine .profile[hidden],.mine [hidden]{display:none!important}
+.mine .profile img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.mine ul{list-style:none;padding:0}.mine li h2{font-size:1.08rem;margin:0 0 .4rem}
+</style></head><body>
+<main class="mine">
+<a class="button secondary" href="/">‹ กลับหน้าร้าน</a>
+<header><img src="/icon.svg" width="48" height="48" alt=""><div><p class="eyebrow">KAHUB · My App</p><h1>แอปของฉัน</h1></div></header>
+<section class="card" aria-label="บัญชีและรายการซื้อ">
+  <div class="profile" id="profile" hidden><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><strong id="name"></strong></div>
+  <p id="status" role="status" aria-live="polite">รายชื่อแอปจะแสดงตามบัญชี LINE ที่ซื้อ</p>
+  <button type="button" class="button" id="action" hidden>เข้าสู่ระบบด้วย LINE</button>
+  <a class="button secondary" id="open-line" href="https://miniapp.line.me/2013113774-WinH0ikP/my-app/?kabiz=developing">เปิดเวอร์ชันทดสอบใน LINE</a>
+</section>
+<ul id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
+<p><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
+<noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>
+</main><script type="module" src="./my-app.js"></script></body></html>

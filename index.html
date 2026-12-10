@@ -134,6 +134,12 @@
     avatar.hidden = true;
     avatar.addEventListener('error', () => { avatar.hidden = true; });
     panel.append(avatar, status, button);
+    const myApps = document.createElement('a');
+    myApps.className = 'button secondary';
+    myApps.style.minHeight = '44px';
+    myApps.textContent = 'แอปของฉัน';
+    myApps.href = '/my-app/?kabiz=' + encodeURIComponent(mode);
+    panel.append(myApps);
     document.querySelector('#main').prepend(panel);
     const loginURL = new URL('/', location.origin);
     loginURL.searchParams.set('kabiz', mode);
