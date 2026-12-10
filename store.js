@@ -100,7 +100,7 @@ function productCard(product) {
   if (product.status === 'ready') meta.append(element('strong', money(product.price)));
   const actions = element('div', '', 'actions');
   actions.append(button(product.status === 'ready' ? 'ลองฟรี' : 'ลองเดโม', () => showDemo(product)));
-  if (product.status === 'ready') actions.append(button('ดูสินค้า', () => showDetails(product), 'secondary'));
+  actions.append(button('ดูรายละเอียด', () => showDetails(product), 'secondary'));
   card.append(tile, meta, element('h3', product.name), element('p', product.summary, 'muted'), actions);
   return card;
 }
@@ -134,7 +134,9 @@ function showDemo(product) {
   feedback.setAttribute('role', 'status');
   product.options.forEach((answer, index) => {
     options.append(button(answer, () => {
-      feedback.textContent = index === product.correct ? product.feedback : 'ลองอีกคำตอบหนึ่งค่ะ';
+      const correct = index === product.correct;
+      feedback.dataset.tone = correct ? 'good' : 'error';
+      feedback.textContent = correct ? product.feedback : 'ลองอีกคำตอบหนึ่งค่ะ';
     }, 'secondary'));
   });
   showPanel(`ทดลองใช้ · ${product.name}`, element('p', product.prompt), options, feedback,
@@ -179,6 +181,7 @@ select('category').addEventListener('change', renderCatalog);
 select('availability').addEventListener('change', renderCatalog);
 select('cart').addEventListener('click', showCart);
 select('count').textContent = cart.size;
+select('cart').hidden = !products.some(p => p.status === 'ready');
 renderCatalog();
 
 let installPrompt;
@@ -201,81 +204,80 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Kahub service worker', error));
 }
 
-const draftKey = 'kahub-app-link-drafts-v1';
-let catalogRows = [];
-function linkRow(value) {
-  const title = String(value?.title ?? '').trim();
-  if (!title || title.length > 90) return null;
-  try {
-    const url = new URL(String(value?.url ?? '').trim());
-    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
-    return {title, url:url.href};
-  } catch { return null; }
+const search = select('global-query');
+let links = [];
+let currentView;
+function normalize(value) { return String(value).normalize('NFKC').trim().toLocaleLowerCase('th'); }
+const builtInLinks = [...document.querySelectorAll('[data-app-search]')];
+function externalTile(item) {
+  const link = element('a','','app-tile');
+  link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
+  const icon=element('span','↗','app-icon');icon.setAttribute('aria-hidden','true');
+  const copy=element('span','','app-copy');copy.append(element('strong',item.title),element('small','เปิดเว็บแอป'));
+  link.append(icon,copy,element('span','เปิด','tag'));return link;
 }
-function getDrafts() {
-  try { const v = JSON.parse(localStorage.getItem(draftKey) ?? '[]'); return Array.isArray(v) ? v.map(linkRow).filter(Boolean) : []; }
-  catch { return []; }
+function openView(focus=false) {
+  const hash=location.hash;
+  const view=hash==='#free'?'free':hash==='#catalog'?'catalog':'home';
+  const changed=view!==currentView;
+  currentView=view;
+  for(const key of ['home','free','catalog'])select(key).hidden=key!==view;
+  select('section-nav').hidden=view==='home';
+  select('main').classList.toggle('with-search-home',view==='home');
+  for(const a of document.querySelectorAll('#section-nav nav a')){
+    if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  if(changed&&focus){
+    window.scrollTo(0,0);
+    if(view==='home')search.focus({preventScroll:true});
+    else select(view==='free'?'free-title':'catalog-title').focus({preventScroll:true});
+  }
 }
-async function loadLinks() {
-  try {
-    const response = await fetch('./apps/catalog.json');
-    if (!response.ok) return;
-    const list = await response.json();
-    if (!Array.isArray(list)) return;
-    catalogRows = list.map(linkRow).filter(Boolean);
-    const box = select('external-apps');
-    for (const item of catalogRows) {
-      const link = element('a', item.title, 'button secondary');
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      box.append(link);
-    }
-    box.hidden = !box.children.length;
-  } catch { /* Built-in apps remain available. */ }
+function renderGlobal(){
+  const query=normalize(search.value);
+  const list=select('found-list');
+  select('global-results').hidden=!query;
+  select('clear-global').hidden=!query;
+  if(!query){list.replaceChildren();select('global-status').textContent='';return;}
+  const tokens=query.split(/\s+/);
+  const match=value=>tokens.every(w=>normalize(value).includes(w));
+  const nodes = builtInLinks.filter(a=>match(a.textContent+' '+a.dataset.appSearch)).map(a=>a.cloneNode(true));
+  nodes.push(...links.filter(x=>match(x.title)).map(externalTile));
+  for(const p of products.filter(p=>match([p.name,p.summary,p.category].join(' ')))){
+    const b=button('',()=>showDetails(p),'app-tile secondary');
+    const icon=element('span',p.id==='live-script'?'▶':'Aa','app-icon');icon.setAttribute('aria-hidden','true');
+    const label=element('span','','app-copy');label.append(element('strong',p.name),element('small',labelForSearch(p)));
+    b.append(icon,label,element('span','ดู','tag'));nodes.push(b);
+  }
+  list.replaceChildren(...(nodes.length?nodes:[element('p','ไม่พบแอป ลองคำค้นอื่น เช่น ยา หรือ ไลฟ์สด','muted')]));
+  select('global-status').textContent=nodes.length?`พบ ${nodes.length} รายการ`:'ไม่พบแอป';
 }
-function openLinkDraft() {
-  const form = element('form', '', 'link-draft-form');
-  const fields = [['ชื่อแอป','text',90,'ชื่อที่ลูกค้าจะเห็น'],['ลิงก์แอป','url',2048,'https://…']];
-  const inputs = fields.map(([caption,type,maxLength,placeholder])=>{
-    const label=element('label',caption);
-    const input=element('input');Object.assign(input,{type,maxLength,placeholder,required:true});
-    label.append(input);form.append(label);return input;
-  });
-  const result=element('p','','feedback');result.setAttribute('role','status');
-  const queued=element('ul'); const output=element('textarea');output.readOnly=true;output.rows=5;
-  const notes=element('label','รายการ JSON สำหรับนำขึ้น GitHub');notes.append(output);notes.hidden=true;
-  const copy=button('คัดลอกรายการ',async ()=>{
-    try { await navigator.clipboard.writeText(output.value);result.textContent='คัดลอกแล้ว';}
-    catch {output.focus();output.select();result.textContent='เลือกข้อความแล้ว แตะค้างเพื่อคัดลอก';}
-  },'secondary');copy.hidden=true;
-  const submit=element('button','บันทึกร่าง');submit.type='submit';form.append(submit);
-  const refresh=()=>{
-    const drafts=getDrafts();queued.replaceChildren();
-    for(const item of drafts){
-      const li=element('li',item.title+' ');
-      const remove=button('ลบ',()=>{
-        try {localStorage.setItem(draftKey,JSON.stringify(getDrafts().filter(d=>d.url!==item.url)));refresh();}
-        catch {result.textContent='ยังลบร่างไม่ได้';}
-      },'secondary');
-      remove.setAttribute('aria-label','ลบร่าง '+item.title);li.append(remove);queued.append(li);
-    }
-    output.value=JSON.stringify([...new Map([...catalogRows,...drafts].map(item=>[item.url,item])).values()],null,2);
-    notes.hidden=copy.hidden=!drafts.length;
-  };
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const row=linkRow({title:inputs[0].value,url:inputs[1].value});
-    if(!row){result.textContent='กรอกชื่อและใช้ลิงก์ https:// ที่เปิดได้';return;}
-    try {
-      const drafts=getDrafts().filter(d=>d.url!==row.url);
-      if(drafts.length>=100){result.textContent='ลบร่างเก่าก่อนเพิ่มรายการใหม่';return;}
-      localStorage.setItem(draftKey,JSON.stringify([...drafts,row]));
-      form.reset(); refresh(); result.textContent='บันทึกร่างบนเครื่องนี้แล้ว ยังไม่ขึ้นหน้าร้าน';
-    } catch {result.textContent='เบราว์เซอร์นี้บันทึกร่างไม่ได้';}
-  });
-  refresh();
-  showPanel('ร่างลิงก์แอป',element('p','ร่างอยู่บนเครื่องนี้เท่านั้น ถ้าต้องการให้ทุกคนเห็น ให้นำรายการไปอัปเดตไฟล์ apps/catalog.json ใน GitHub','muted'),form,result,queued,notes,copy);
+function labelForSearch(p){return p.status==='ready'?'สินค้า':'เดโม';}
+async function loadLinks(){
+  select('link-status').textContent='กำลังโหลดลิงก์แอปเพิ่มเติม';
+  try{
+    const response=await fetch('./apps/catalog.json');
+    if(!response.ok)throw Error();
+    const values=await response.json();
+    if(!Array.isArray(values))throw Error();
+    links=values.flatMap(item=>{
+      const title=typeof item?.title==='string'?item.title.trim():'';
+      if(!title || title.length>90 || typeof item.url!=='string' || item.url.length>2048)return [];
+      try{
+        const url=new URL(item.url);
+        return url.protocol==='https:'&&!url.username&&!url.password?[{title,url:url.href}]:[];
+      }catch{return [];}
+    });
+    const list=select('external-apps');
+    list.replaceChildren(...links.map(externalTile));list.hidden=!links.length;
+    select('link-status').textContent=links.length?`โหลดแอปเพิ่มเติม ${links.length} รายการแล้ว`:'ไม่มีลิงก์แอปเพิ่มเติม';
+    if(search.value)renderGlobal();
+  }catch{select('link-status').textContent='โหลดลิงก์แอปเพิ่มเติมไม่ได้ แอปเดิมยังใช้งานได้';}
 }
-select('draft-link').addEventListener('click',openLinkDraft);
+search.addEventListener('input',renderGlobal);
+select('global-search').addEventListener('submit',e=>{e.preventDefault();renderGlobal();if(!select('global-results').hidden)select('global-results-title').focus();});
+select('clear-global').addEventListener('click',()=>{search.value='';renderGlobal();search.focus();});
+document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();select('main').focus();});
+window.addEventListener('hashchange',()=>openView(true));
+openView();
 void loadLinks();

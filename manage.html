@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#f9f5fd"><title>ร่างลิงก์แอป | Kahub.biz</title><link rel="stylesheet" href="./store.css"><script type="module" src="./manage.js"></script></head>
+<body>
+<header class="top"><div class="shell bar"><a class="brand" href="./"><img src="./icon.svg" width="36" height="36" alt="">Kahub.biz</a><a class="tap-link" href="./#free">ดูแอปทั้งหมด</a></div></header>
+<main class="shell main simple-page">
+  <section class="card" aria-labelledby="owner-title">
+    <p class="eyebrow">เครื่องมือเจ้าของร้าน</p>
+    <h1 id="owner-title">ร่างลิงก์แอป</h1>
+    <p class="muted">บันทึกบนเครื่องนี้เท่านั้น ยังไม่อัปเดตหน้าร้าน ต้องใช้สิทธิ์ GitHub เพื่อเผยแพร่</p>
+    <form id="add-link" class="owner-form">
+      <label>ชื่อแอป <input name="title" maxlength="90" required autocomplete="off"></label>
+      <label>ลิงก์แอป <input name="url" type="url" maxlength="2048" placeholder="https://…" required></label>
+      <div class="actions"><button type="submit">บันทึกร่าง</button></div>
+    </form>
+    <p id="owner-feedback" class="feedback" role="status"></p>
+    <div class="owner-list" id="owner-list"></div>
+    <div class="actions" id="export-actions" hidden><button type="button" id="copy-catalog" class="secondary">คัดลอกรายการ JSON</button>
+      <a class="tap-link" href="https://github.com/kaHub-inter/kahub/blob/main/apps/catalog.json" target="_blank" rel="noopener noreferrer">เปิดไฟล์บน GitHub</a></div>
+    <label id="json-field" hidden>รายการสำหรับ GitHub <textarea id="catalog-output" rows="5" readonly></textarea></label>
+  </section>
+</main>
+</body></html>

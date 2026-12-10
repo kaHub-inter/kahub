@@ -98,9 +98,11 @@ function save(update) {
     localStorage.setItem(storageKey, JSON.stringify({ ...all, [key]:next }));
     records = next;
     render();
+    status.dataset.tone = 'good';
     status.textContent = 'บันทึกบนเครื่องนี้แล้ว';
     return true;
   } catch {
+    status.dataset.tone = 'error';
     status.textContent = 'บันทึกไม่ได้ พื้นที่จัดเก็บอาจเต็มหรือเบราว์เซอร์ปิดการจัดเก็บข้อมูล';
     return false;
   }
@@ -133,6 +135,7 @@ function addCalendar(record) {
   lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:' + (record.kind === 'นัดพบหมอ' ? '-PT1H' : 'PT0M'),
     'DESCRIPTION:' + summary,'END:VALARM','END:VEVENT','END:VCALENDAR');
   download('kahub-reminder.ics', lines.join('\r\n') + '\r\n', 'text/calendar;charset=utf-8');
+  status.dataset.tone = '';
   status.textContent = 'เปิดไฟล์ .ics ด้วยแอปปฏิทิน นำเข้ารายการ แล้วตรวจว่าการแจ้งเตือนเปิดอยู่';
 }
 function contactCall(record) {
@@ -173,7 +176,8 @@ function card(record, editable = true) {
 }
 function render() {
   const controls = node('div','','tool-controls');
-  controls.append(action('เพิ่มรายการ',() => edit(), 'button'));
+  const addLabels={certificates:'เพิ่มใบประกาศ',practice:'บันทึกการฝึก',health:'เพิ่มรายการเตือน',money:'เพิ่มรายรับ / รายจ่าย',contacts:'เพิ่มเบอร์สำคัญ'};
+  const add=action(addLabels[key] ?? 'เพิ่มรายการ',() => edit(), 'button');add.id='primary-add';controls.append(add);
   const list = node('div','','tool-list');
   let visible = [...records];
   if (key === 'money') {
@@ -198,19 +202,20 @@ function render() {
   }
   if (key === 'health') visible.sort((a,b) => (a.when || '9999').localeCompare(b.when || '9999'));
   if (key === 'money' || key === 'practice') visible.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
-  if (!visible.length) list.append(node('p','ยังไม่มีรายการ กดเพิ่มรายการเพื่อเริ่มใช้งาน','muted'));
+  if (!visible.length) list.append(node('p','ยังไม่มีรายการ เริ่มจากปุ่มด้านบนได้เลย','muted'));
   else list.append(...visible.map(record => card(record)));
   content.replaceChildren(controls,list);
 }
 function edit(record = {}) {
   byId('editor-title').textContent = record.id ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
   form.replaceChildren();
-  const message = node('p','','muted');
+  const message = node('p','','feedback');
   message.setAttribute('role','status');
   for (const [name,caption,type = 'text'] of app.fields) {
     const label = node('label',caption);
     const input = node(Array.isArray(type) ? 'select' : 'input');
     input.name = name;
+    if (type === 'checkbox') label.className = 'check-field';
     if (Array.isArray(type)) {
       for (const option of type) input.add(new Option(option,option));
       input.value = type.includes(record[name]) ? record[name] : type[0];
@@ -230,7 +235,7 @@ function edit(record = {}) {
     form.append(label);
   }
   if (record.image) {
-    const label = node('label','นำรูปเดิมออก');
+    const label = node('label','นำรูปเดิมออก','check-field');
     const checkbox = node('input');
     checkbox.type = 'checkbox';
     checkbox.name = 'removeImage';
@@ -242,6 +247,8 @@ function edit(record = {}) {
     event.preventDefault();
     const button = form.querySelector('button');
     button.disabled = true;
+    message.dataset.tone = '';
+    message.textContent = 'กำลังบันทึก…';
     try {
       const updated = { ...record, id:record.id || crypto.randomUUID() };
       for (const [name,,type] of app.fields) {
@@ -268,9 +275,10 @@ function edit(record = {}) {
           });
         }
       }
-      if (save(items => record.id ? items.map(item => item.id === record.id ? updated : item) : [updated,...items])) dialog.close();
-      else message.textContent = status.textContent;
+      if (save(items => record.id ? items.map(item => item.id === record.id ? updated : item) : [updated,...items])) { dialog.close(); byId('primary-add')?.focus(); }
+      else { message.dataset.tone = 'error'; message.textContent = status.textContent; }
     } catch (error) {
+      message.dataset.tone = 'error';
       message.textContent = error.message;
     } finally {
       button.disabled = false;

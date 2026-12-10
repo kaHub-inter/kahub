@@ -11,3 +11,10 @@
 #fields input[type=checkbox] { width: 1.4rem; min-height: 1.4rem; }
 #status:not(:empty) { padding: .65rem .85rem; background: var(--pale); border-radius: .7rem; }
 .tools .danger { color: #801737; background: #fbe7ee; }
+.tools > #intro,.tools > #status{margin-block:.65rem}
+.tools .tool-card{min-width:0;border-radius:var(--radius)}
+#fields label,#fields input,#fields select{min-width:0;max-width:100%}
+#fields .check-field{display:flex;min-height:44px;justify-content:flex-start}
+#fields .check-field input{flex:none}
+.tools .tool-controls input[type=month]{flex:1 1 10rem;max-width:18rem}
+.tool-list a:not(.button){display:inline-flex;align-items:center;min-height:44px;justify-self:start}

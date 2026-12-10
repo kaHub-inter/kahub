@@ -1,8 +1,9 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '4';
+const CACHE = PREFIX + '5';
 const SHELL = [
-  'index.html', 'account.html', 'store.css', 'store.js', 'manifest.webmanifest',
+  'index.html', 'account.html', 'manage.html', 'manage.js', 'store.css', 'store.js', 'manifest.webmanifest',
+  'ui/tokens.css', 'ui/atoms.css', 'ui/molecules.css', 'ui/layouts.css',
   'apps/index.html', 'apps/apps.css', 'apps/apps.js',
   'apps/certificates.webmanifest', 'apps/practice.webmanifest', 'apps/health.webmanifest', 'apps/money.webmanifest', 'apps/contacts.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'artwork/english.webp', 'artwork/live.webp', 'apps/catalog.json',

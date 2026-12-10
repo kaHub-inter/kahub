@@ -1,0 +1,12 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Noto Sans Thai", Tahoma, sans-serif;
+  --ink:#241832; --muted:#5b4c6c; --purple:#5b2a9d; --purple-dark:#442279;
+  --pale:#eee4fa; --paper:#f9f5fd; --surface:#fff; --border:#dfd1eb;
+  --outline:#9e87b8; --focus:#6730a4; --good:#235b42; --good-bg:#eaf6ef;
+  --error:#8a223d; --error-bg:#feecf1;
+  --radius-sm:.75rem; --radius:1rem; --radius-lg:1.35rem;
+  --tap:44px; --gap:.8rem; --shell:70rem;
+  color:var(--ink); background:var(--paper); line-height:1.55;
+  text-size-adjust:100%; -webkit-text-size-adjust:100%;
+}

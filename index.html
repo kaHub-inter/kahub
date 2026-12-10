@@ -13,48 +13,87 @@
   <script type="module" src="./store.js"></script>
 </head>
 <body>
-  <header class="top">
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
+  <header class="top" id="section-nav" hidden>
     <div class="shell bar">
-      <a class="brand" href="./"><img src="./icon.svg" width="42" height="42" alt="">Kahub.biz</a>
-      <button id="install" class="secondary" hidden>ติดตั้ง</button>
-      <a class="button secondary" href="./account.html">บัญชี</a>
-      <button id="cart" class="secondary">ตะกร้า <span id="count">0</span></button>
+      <a class="brand" href="#"><img src="./icon.svg" width="36" height="36" alt="">Kahub.biz</a>
+      <nav class="actions" aria-label="เมนู">
+        <button type="button" id="install" class="secondary" hidden>ติดตั้ง</button>
+        <a class="tap-link" href="#free">ใช้ฟรี</a>
+        <a class="tap-link" href="#catalog">ร้าน</a>
+        <button type="button" id="cart" class="secondary" hidden>ตะกร้า <span id="count">0</span></button>
+      </nav>
     </div>
   </header>
-  <p class="shop-notice">ร้านค้าทดลอง · ยังไม่รับชำระเงิน</p>
-  <main class="shell">
-    <section id="catalog" aria-labelledby="catalog-title">
-      <div class="store-intro">
-        <p class="eyebrow">Kaka Digital</p>
-        <h1 id="catalog-title">งานง่ายขึ้น เริ่มตรงนี้</h1>
-        <p class="muted">เว็บแอปและไฟล์ดิจิทัล</p>
+  <main class="shell main" id="main" tabindex="-1">
+    <section id="home" class="search-home" aria-labelledby="home-title">
+      <div class="home-content">
+        <div class="home-brand"><img src="./icon.svg" width="54" height="54" alt=""><h1 id="home-title">Kahub.biz</h1></div>
+        <p class="muted home-intro">หาแอปที่ช่วยให้งานง่ายขึ้น</p>
+        <form id="global-search" role="search">
+          <label for="global-query" class="sr-only">ค้นหาแอปและสินค้า</label>
+          <div class="home-search-field">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+            <input id="global-query" type="search" autocomplete="off" maxlength="100" placeholder="ค้นหาแอป…" aria-controls="global-results">
+            <button type="button" class="secondary" id="clear-global" aria-label="ล้างคำค้น" hidden>×</button>
+          </div>
+        </form>
+        <div class="home-actions">
+          <a class="button" href="#free">แอปใช้ฟรี</a>
+          <a class="button secondary" href="#catalog">ดูร้าน</a>
+        </div>
+        <p id="global-status" class="sr-only" role="status"></p>
+        <section id="global-results" class="global-results" aria-labelledby="global-results-title" hidden>
+          <h2 id="global-results-title" tabindex="-1">ผลการค้นหา</h2><div id="found-list" class="app-grid"></div>
+        </section>
       </div>
+    </section>
+    <section id="free" class="shop-section browse-page" aria-labelledby="free-title" hidden>
+      <a class="tap-link back-link" href="#">กลับหน้าแรก</a>
+      <div class="section-heading"><div><h1 id="free-title" tabindex="-1">แอปใช้ฟรี</h1><p class="muted">เลือกแล้วเปิดใช้ได้เลย</p></div></div>
+      <div class="app-grid" id="free-apps">
+        <a class="app-tile" href="./apps/?app=certificates" data-app-search="สมุดใบประกาศแห่งความภาคภูมิใจ รูป หลักสูตร">
+          <span class="app-icon certificates" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4h14v16H5z M8 9l2 2 5-5"/></svg></span>
+          <span class="app-copy"><strong>สมุดใบประกาศ</strong><small>เก็บรูปใบประกาศ</small></span><span class="tag">เปิด</span>
+        </a>
+        <a class="app-tile" href="./apps/?app=practice" data-app-search="บันทึกสวดมนต์ นั่งสมาธิ เดินจงกรม">
+          <span class="app-icon practice" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg></span>
+          <span class="app-copy"><strong>บันทึกสมาธิ</strong><small>จดเวลาฝึก</small></span><span class="tag">เปิด</span>
+        </a>
+        <a class="app-tile" href="./apps/?app=health" data-app-search="เตือนกินยา นัดพบหมอ ปฏิทิน">
+          <span class="app-icon health" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5v5H4v4h5v5h5v-5h6v-4h-6V5z"/></svg></span>
+          <span class="app-copy"><strong>เตือนยาและนัดหมอ</strong><small>จัดเวลาของคุณ</small></span><span class="tag">เปิด</span>
+        </a>
+        <a class="app-tile" href="./apps/?app=money" data-app-search="เงิน รายรับ รายจ่าย บัญชี">
+          <span class="app-icon money" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5h14v14H5z M8 9h8 M8 13h8 M8 16h5"/></svg></span>
+          <span class="app-copy"><strong>สมุดรายรับรายจ่าย</strong><small>จดเงินเข้าและเงินออก</small></span><span class="tag">เปิด</span>
+        </a>
+        <a class="app-tile" href="./apps/?app=contacts" data-app-search="โทร ติดต่อ เบอร์ฉุกเฉิน ลูกหลาน">
+          <span class="app-icon contacts" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5l2 4-2 2c1 2 2 3 4 4l2-2 4 2-1 4c-6 1-12-4-12-11z"/></svg></span>
+          <span class="app-copy"><strong>เบอร์ฉุกเฉินและลูกหลาน</strong><small>เบอร์สำคัญในที่เดียว</small></span><span class="tag">เปิด</span>
+        </a>
+      </div>
+      <p id="link-status" class="sr-only" role="status"></p>
+      <div id="external-apps" class="app-grid additional-apps" hidden></div>
+    </section>
+    <section id="catalog" class="shop-section browse-page" aria-labelledby="catalog-title" hidden>
+      <a class="tap-link back-link" href="#">กลับหน้าแรก</a>
+      <div class="section-heading"><div><h1 id="catalog-title" tabindex="-1">ร้าน Kahub</h1><p class="muted">ลองเดโมก่อน ยังไม่เปิดรับชำระเงิน</p></div></div>
       <div class="filters">
-        <label>ค้นหาสินค้า <input id="query" type="search" placeholder="เช่น ภาษาอังกฤษ หรือ ไลฟ์สด"></label>
-        <label>หมวดหมู่ <select id="category"><option value="">ทั้งหมด</option></select></label>
+        <label class="search-field">ค้นหาสินค้า <input id="query" type="search" placeholder="ชื่อสินค้าหรือคำค้น"></label>
+        <label>หมวดหมู่ <select id="category"><option value="">ทุกหมวด</option></select></label>
         <label>สถานะ <select id="availability"><option value="">ทั้งหมด</option><option value="ready">พร้อมขาย</option><option value="sample">ลองเดโม</option></select></label>
       </div>
-      <p id="result" class="muted" role="status"></p>
+      <p id="result" class="results-line muted" role="status"></p>
       <div id="products" class="grid"></div>
     </section>
-    <section class="tool-hub" aria-labelledby="tool-hub-title">
-      <h2 id="tool-hub-title">แอปใช้งานประจำวัน</h2>
-      <div class="actions">
-        <a class="button secondary" href="./apps/?app=certificates">สมุดใบประกาศ</a>
-        <a class="button secondary" href="./apps/?app=practice">บันทึกสวดมนต์และสมาธิ</a>
-        <a class="button secondary" href="./apps/?app=health">เตือนยาและนัดหมอ</a>
-        <a class="button secondary" href="./apps/?app=money">สมุดรายรับรายจ่าย</a>
-        <a class="button secondary" href="./apps/?app=contacts">เบอร์ฉุกเฉินและลูกหลาน</a>
-      </div>
-      <div id="external-apps" class="app-links" hidden></div>
-      <button id="draft-link" type="button" class="secondary">ร่างลิงก์แอปใหม่</button>
-    </section>
   </main>
-  <footer class="shell footer"><span>Kahub.biz · Kaka Digital</span><a href="https://line.me/R/ti/p/@495hrgqt" target="_blank" rel="noopener noreferrer">ติดต่อทาง LINE @495hrgqt</a></footer>
+  <footer class="shell footer"><span>Kahub.biz</span><a class="tap-link" href="https://line.me/R/ti/p/@495hrgqt" target="_blank" rel="noopener noreferrer">ติดต่อทาง LINE</a></footer>
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-top"><h2 id="panel-title"></h2><form method="dialog"><button class="secondary" aria-label="ปิด">✕</button></form></div>
     <div id="panel-body"></div>
   </dialog>
   <p class="sr-only" id="notice" role="status"></p>
+<noscript><p class="shell">เปิด JavaScript เพื่อค้นหา หรือ <a href="./apps/">ไปที่รวมแอป</a></p></noscript>
 </body>
 </html>
