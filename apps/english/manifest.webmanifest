@@ -1,0 +1,26 @@
+{
+  "id": "/apps/english/",
+  "name": "ฝึกภาษาอังกฤษ 30 วัน",
+  "short_name": "ฝึกภาษาอังกฤษ 30 วัน",
+  "description": "ฝึกพูดกับลูกค้า นัดหมาย และตอบข้อความ",
+  "lang": "th",
+  "start_url": "/apps/english/",
+  "scope": "/apps/english/",
+  "display": "standalone",
+  "background_color": "#faf8ff",
+  "theme_color": "#6440a5",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

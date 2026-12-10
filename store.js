@@ -2,13 +2,13 @@ const LINE_URL = 'https://line.me/R/ti/p/@495hrgqt';
 const products = [
   {
     id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและการทำงาน',
-    artwork:'./artwork/english.webp',href:'./apps/english.html',
+    artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
     details:'เลือกบทฝึกตามวัน ฟังประโยคเมื่ออุปกรณ์รองรับ ลองตอบคำถาม และกลับมาฝึกต่อได้บนเครื่องเดิม',
   },
   {
     id:'live-script',name:'ไลฟ์คล่อง 7 วัน',category:'ขายออนไลน์',
-    artwork:'./artwork/live.webp',href:'./apps/live.html',
+    artwork:'./artwork/live.webp',href:'./apps/live/preview.html',
     summary:'เตรียมสคริปต์เปิดไลฟ์ ตอบคอมเมนต์ และปิดการขายด้วยคำพูดของร้านคุณ',
     details:'เลือกหัวข้อฝึก ใส่ชื่อร้านและสินค้า ปรับบทพูดแล้วคัดลอกไปใช้ได้ แอปนี้เป็นเครื่องมือฝึกบนเว็บ',
   },
@@ -32,9 +32,9 @@ function button(text, action, className) {
   return node;
 }
 
-function openAppLink(product) {
-  const link=element('a','เปิดแอปฟรี','button');link.href=product.href;
-  link.setAttribute('aria-label','เปิดแอปฟรี '+product.name);
+function previewLink(product) {
+  const link=element('a','ดูพรีวิว','button');link.href=product.href;link.target='_blank';link.rel='noopener';
+  link.setAttribute('aria-label','ดูพรีวิว '+product.name);
   return link;
 }
 
@@ -63,7 +63,7 @@ function productCard(product) {
   const meta = element('div', '', 'meta');
   meta.append(element('span', 'เว็บแอป', 'tag'));
   const actions = element('div', '', 'actions');
-  actions.append(openAppLink(product),button('ดูรายละเอียด', () => showDetails(product), 'secondary'));
+  actions.append(previewLink(product));
   card.append(tile, meta, element('h3', product.name), element('p', product.summary, 'muted'), actions);
   return card;
 }
@@ -77,7 +77,7 @@ function showPanel(title, ...content) {
 
 function showDetails(product) {
   showPanel(product.name,element('p','เว็บแอป · '+product.category,'muted'),
-    element('p', product.details),openAppLink(product));
+    element('p', product.details),previewLink(product));
 }
 
 for (const category of new Set(products.map(product => product.category))) {
@@ -188,7 +188,7 @@ function renderGlobal(){
   const nodes = builtInLinks.filter(a=>match(a.textContent+' '+a.dataset.appSearch)).map(a=>a.cloneNode(true));
   nodes.push(...links.filter(x=>match(x.title)).map(externalTile));
   for(const p of products.filter(p=>match([p.name,p.summary,p.category].join(' ')))){
-    const b=button('',()=>showDetails(p),'app-tile secondary');
+    const b=element('a','','app-tile');b.href=p.href;b.target='_blank';b.rel='noopener';
     const icon=element('span',p.id==='live-script'?'▶':'Aa','app-icon');icon.setAttribute('aria-hidden','true');
     const label=element('span','','app-copy');label.append(element('strong',p.name),element('small',labelForSearch(p)));
     b.append(icon,label,element('span','ดู','tag'));nodes.push(b);

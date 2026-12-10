@@ -1,0 +1,26 @@
+{
+  "id": "/apps/?app=practice",
+  "name": "บันทึกสมาธิ",
+  "short_name": "บันทึกสมาธิ",
+  "description": "สวดมนต์ นั่งสมาธิ หรือเดินจงกรม",
+  "lang": "th",
+  "start_url": "/apps/practice/",
+  "scope": "/apps/practice/",
+  "display": "standalone",
+  "background_color": "#faf8ff",
+  "theme_color": "#286453",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f5fd">
+<title>ฝึกไลฟ์ขาย 7 วัน | Kahub.biz</title>
+<link rel="stylesheet" href="../../store.css">
+
+
+<style>
+.live{max-width:850px;padding-block:24px}.live h1{margin-bottom:4px}.live-card{padding:clamp(16px,3vw,24px);margin-block:18px;border:1px solid #ded2ed;border-radius:20px;background:#fff}.live-grid,.live-days,.live-actions{display:flex;flex-wrap:wrap;gap:10px}.live-grid label{flex:1 1 220px}.live input:not([type=checkbox]),.live textarea{box-sizing:border-box;width:100%;margin-top:5px;min-height:44px}.live textarea{resize:vertical}.live :is(button,summary){min-height:44px}.live summary{cursor:pointer;align-content:center}.live-days button[aria-pressed=true]{background:#522984;color:white}.live progress{width:100%;accent-color:#693ea1}.live-check{display:flex;align-items:center;gap:10px;min-height:44px}.live-check input{inline-size:20px;block-size:20px;flex:none}.live li{margin-block:8px}.live-status:not(:empty){padding:10px;background:#f1e8fb;border-radius:10px}.live input,.live textarea{font:inherit}.live .live-storage{margin-top:8px;color:#4f2679}.live button:focus-visible,.live a:focus-visible,.live summary:focus-visible{outline:2px solid #633792;outline-offset:3px}
+</style>
+<script type="module" src="../live.js"></script>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="../distribution.css"><script type="module" src="../distribution.js"></script>
+</head>
+<body data-app-key="live">
+
+<main class="shell live"><section class="app-install" data-install-controls aria-label="ติดตั้งแอป"><button type="button" data-install>ติดตั้งแอป</button><p data-install-status class="muted" role="status"></p><details data-install-help hidden><summary>วิธีติดตั้งด้วยเมนูเบราว์เซอร์</summary><p data-install-instructions></p></details></section>
+
+<h1>ฝึกไลฟ์ขาย 7 วัน</h1>
+<p>ซ้อมวันละ 10–15 นาที ไม่ต้องเปิดไลฟ์จริง</p>
+<noscript><p>เปิด JavaScript เพื่อเลือกบทฝึกและเขียนสคริปต์ของคุณ</p></noscript>
+<section class="live-card" aria-labelledby="shop-title">
+<h2 id="shop-title">ตั้งค่าสคริปต์</h2>
+<div class="live-grid">
+<label>ชื่อร้าน <input type="text" id="shop" maxlength="80" placeholder="เช่น ร้านบ้านสวน"></label>
+<label>สินค้าที่จะซ้อมขาย <input type="text" id="product" maxlength="80" placeholder="เช่น กระเป๋าผ้า"></label>
+</div>
+<p>สองช่องนี้ใช้เติมชื่อในสคริปต์ตั้งต้น สคริปต์ที่แก้แล้วจะไม่เปลี่ยนตามอัตโนมัติ</p>
+<p id="storage" class="live-storage">เก็บร่างและความคืบหน้าในเบราว์เซอร์นี้ ไม่ซิงก์ข้ามเครื่อง</p>
+</section>
+<section class="live-card" aria-labelledby="days-title">
+<h2 id="days-title">เลือกวันซ้อม</h2>
+<label id="progress-text" for="progress">ทำแล้ว 0 จาก 7 วัน</label>
+<progress id="progress" value="0" max="7"></progress>
+<div class="live-days" id="days" aria-label="เลือกบทฝึก"></div>
+</section>
+<section class="live-card" aria-labelledby="lesson-title">
+<h2 id="lesson-title"></h2>
+<p id="goal"></p>
+<ol id="steps"></ol>
+<div id="checks"></div>
+<label for="script">สคริปต์ของคุณ</label>
+<textarea id="script" rows="8" maxlength="12000" spellcheck="false"></textarea>
+<div class="live-actions">
+<button id="copy" type="button">คัดลอก</button>
+<button id="download" type="button">ดาวน์โหลด .txt</button>
+<button id="done" type="button">ทำวันนี้เสร็จแล้ว</button>
+</div>
+<p id="feedback" class="live-status" role="status"></p>
+</section>
+<details class="live-card">
+<summary>คลังประโยคหยิบใช้</summary>
+<ul id="phrases"></ul>
+</details>
+</main>
+
+<script type="module" src="../../ui/local-app.js"></script>
+</body>
+</html>

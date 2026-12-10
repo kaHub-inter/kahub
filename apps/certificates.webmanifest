@@ -1,22 +1,23 @@
 {
-  "id": "./?app=certificates",
-  "name": "สมุดใบประกาศ | Kahub.biz",
+  "id": "/apps/?app=certificates",
+  "name": "สมุดใบประกาศ",
   "short_name": "สมุดใบประกาศ",
+  "description": "เก็บรูปและเรื่องราวความภูมิใจ",
   "lang": "th",
-  "start_url": "./?app=certificates",
-  "scope": "./",
+  "start_url": "/apps/certificates/",
+  "scope": "/apps/certificates/",
   "display": "standalone",
   "background_color": "#faf8ff",
-  "theme_color": "#5b21b6",
+  "theme_color": "#5c3daa",
   "icons": [
     {
-      "src": "../icon-192.png",
+      "src": "./certificates/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../icon-512.png",
+      "src": "./certificates/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

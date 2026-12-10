@@ -36,7 +36,7 @@ const emergency = [
   { name: 'ตำรวจ', phone: '191' },
   { name: 'ดับเพลิง', phone: '199' },
 ];
-const query = new URLSearchParams(location.search).get('app');
+const query = document.body.dataset.appKey || new URLSearchParams(location.search).get('app');
 const key = Object.hasOwn(apps, query) ? query : null;
 const app = apps[key];
 const byId = id => document.getElementById(id);
@@ -314,7 +314,7 @@ if (app) {
   const manifest = node('link');
   manifest.rel = 'manifest';
   manifest.href = './' + key + '.webmanifest';
-  document.head.append(manifest);
+  if(!document.body.dataset.appKey) document.head.append(manifest);
   document.title = app.title + ' | Kahub.biz';
   if(key==='practice')document.body.classList.add('practice-app');
   byId('title').textContent = app.title;
@@ -330,13 +330,13 @@ if (app) {
   const list = node('div','','tool-list');
   for (const [id,entry] of Object.entries(apps)) {
     const card = node('article','','tool-card');
-    card.append(node('h2',entry.title),node('p',entry.intro,'muted'),link('เปิดแอป', './?app=' + id, 'button'));
+    card.append(node('h2',entry.title),node('p',entry.intro,'muted'),link('เปิดแอป', './' + id + '/preview.html', 'button'));
     list.append(card);
   }
   content.append(list);
 }
 window.addEventListener('beforeinstallprompt', event => {
-  if (!app) return;
+  if (!app || document.body.dataset.appKey) return;
   event.preventDefault();
   const button = byId('install');
   button.hidden = false;
@@ -345,4 +345,4 @@ window.addEventListener('beforeinstallprompt', event => {
     await event.prompt();
   };
 });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('../sw.js',import.meta.url)).catch(() => {});

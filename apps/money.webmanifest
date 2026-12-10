@@ -1,22 +1,23 @@
 {
-  "id": "./?app=money",
-  "name": "สมุดรายรับรายจ่าย | Kahub.biz",
+  "id": "/apps/?app=money",
+  "name": "สมุดรายรับรายจ่าย",
   "short_name": "สมุดรายรับรายจ่าย",
+  "description": "เห็นเงินเข้า เงินออก และยอดคงเหลือ",
   "lang": "th",
-  "start_url": "./?app=money",
-  "scope": "./",
+  "start_url": "/apps/money/",
+  "scope": "/apps/money/",
   "display": "standalone",
   "background_color": "#faf8ff",
-  "theme_color": "#5b21b6",
+  "theme_color": "#14676b",
   "icons": [
     {
-      "src": "../icon-192.png",
+      "src": "./money/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../icon-512.png",
+      "src": "./money/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

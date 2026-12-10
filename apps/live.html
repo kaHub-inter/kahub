@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#f9f5fd">
 <title>ฝึกไลฟ์ขาย 7 วัน | Kahub.biz</title>
 <link rel="stylesheet" href="../store.css">
-<link rel="manifest" href="../manifest.webmanifest">
+<link rel="manifest" href="./live/manifest.webmanifest">
 <link rel="icon" href="../icon.svg">
 <style>
 .live{max-width:850px;padding-block:24px}.live h1{margin-bottom:4px}.live-card{padding:clamp(16px,3vw,24px);margin-block:18px;border:1px solid #ded2ed;border-radius:20px;background:#fff}.live-grid,.live-days,.live-actions{display:flex;flex-wrap:wrap;gap:10px}.live-grid label{flex:1 1 220px}.live input:not([type=checkbox]),.live textarea{box-sizing:border-box;width:100%;margin-top:5px;min-height:44px}.live textarea{resize:vertical}.live :is(button,summary){min-height:44px}.live summary{cursor:pointer;align-content:center}.live-days button[aria-pressed=true]{background:#522984;color:white}.live progress{width:100%;accent-color:#693ea1}.live-check{display:flex;align-items:center;gap:10px;min-height:44px}.live-check input{inline-size:20px;block-size:20px;flex:none}.live li{margin-block:8px}.live-status:not(:empty){padding:10px;background:#f1e8fb;border-radius:10px}.live input,.live textarea{font:inherit}.live .live-storage{margin-top:8px;color:#4f2679}.live button:focus-visible,.live a:focus-visible,.live summary:focus-visible{outline:2px solid #633792;outline-offset:3px}
 </style>
 <script type="module" src="./live.js"></script>
-</head>
+<script type="module" src="./distribution.js"></script></head>
 <body>
 <header class="top desktop-navigation"><div class="shell bar"><a class="brand" href="../"><img src="../icon.svg" width="42" height="42" alt="">Kahub.biz</a></div></header>
 <main class="shell live">
@@ -54,8 +54,7 @@
 <ul id="phrases"></ul>
 </details>
 </main>
-<nav class="mobile-tabs" data-mobile-tabs data-current="catalog" aria-label="เมนูหลักบนมือถือ" hidden></nav>
-<script type="module" src="../ui/nav.js"></script>
+
 <script type="module" src="../ui/local-app.js"></script>
 </body>
 </html>

@@ -1,22 +1,23 @@
 {
-  "id": "./?app=practice",
-  "name": "บันทึกสวดมนต์และสมาธิ | Kahub.biz",
-  "short_name": "บันทึกสวดมนต์และสมาธิ",
+  "id": "/apps/?app=practice",
+  "name": "บันทึกสมาธิ",
+  "short_name": "บันทึกสมาธิ",
+  "description": "สวดมนต์ นั่งสมาธิ หรือเดินจงกรม",
   "lang": "th",
-  "start_url": "./?app=practice",
-  "scope": "./",
+  "start_url": "/apps/practice/",
+  "scope": "/apps/practice/",
   "display": "standalone",
   "background_color": "#faf8ff",
-  "theme_color": "#5b21b6",
+  "theme_color": "#286453",
   "icons": [
     {
-      "src": "../icon-192.png",
+      "src": "./practice/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../icon-512.png",
+      "src": "./practice/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

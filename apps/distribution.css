@@ -1,0 +1,21 @@
+.distribution{max-width:44rem;padding-block:1rem 3rem}
+.distribution-header{display:flex;align-items:flex-start;gap:1rem;margin-block:1.25rem}
+.distribution-header img{flex:none;border-radius:20%;width:72px;height:72px}
+.distribution-header h1{font-size:clamp(1.45rem,5vw,2.2rem);margin:0;overflow-wrap:anywhere}
+.distribution-header p{margin:.25rem 0}
+.distribution-actions{display:flex;align-items:flex-start;gap:.65rem;flex-wrap:wrap}
+.distribution-actions>a{order:2}
+.distribution-actions [data-install-controls]{min-width:0}
+.app-install{margin-block:.25rem .65rem}
+.app-install button,.app-install summary,.distribution-actions>a{min-height:44px}
+.app-install summary{cursor:pointer;padding:.6rem 0}
+.app-install [role=status]:empty{display:none}
+.app-install [role=status]{margin:.4rem 0}
+.distribution section:not(.app-install){margin-block:1.6rem}
+.distribution h2{font-size:1.2rem}
+.distribution li{margin-block:.45rem}
+.example{margin:0;border-radius:24px;background:color-mix(in srgb,var(--app-color) 10%,white);padding:clamp(1rem,5vw,2rem);color:var(--app-color);text-align:center}
+.example-card{border-radius:16px;padding:1rem;background:white;max-width:24rem;margin:auto;font-weight:700}
+.example-clock{width:112px;aspect-ratio:1;display:grid;place-items:center;margin:auto;border-radius:50%;border:5px solid currentColor;background:white;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.example figcaption{font-size:.8rem;margin-top:.85rem}
+body[data-app-key]>[class*=shell]{padding-top:.75rem;padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}
