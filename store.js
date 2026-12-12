@@ -187,26 +187,89 @@ function openView(focus=false) {
     else select(view==='free'?'free-title':'catalog-title').focus({preventScroll:true});
   }
 }
-function renderGlobal(){
-  const query=normalize(search.value);
-  const list=select('found-list');
-  select('global-results').hidden=!query;
-  select('clear-global').hidden=!query;
-  if(!query){list.replaceChildren();select('global-status').textContent='';return;}
-  const tokens=query.split(/\s+/);
-  const match=value=>tokens.every(w=>normalize(value).includes(w));
-  const nodes = builtInLinks.filter(a=>match(a.textContent+' '+a.dataset.appSearch)).map(a=>a.cloneNode(true));
-  nodes.push(...links.filter(x=>match(x.title)).map(externalTile));
-  for(const p of products.filter(p=>match([p.name,p.summary,p.category].join(' ')))){
-    const b=element('a','','app-tile');b.href=p.href;b.target='_blank';b.rel='noopener';
-    const icon=element('span',p.id==='live-script'?'▶':'Aa','app-icon');icon.setAttribute('aria-hidden','true');
-    const label=element('span','','app-copy');label.append(element('strong',p.name),element('small',labelForSearch(p)));
-    b.append(icon,label,element('span','ดู','tag'));nodes.push(b);
+const storeFilters = select('store-filters');
+let filter = '';
+const appId = link => new URL(link.href).pathname.split('/').at(-2);
+const featured = ['money', 'certificates', 'practice'];
+const builtIn = [...builtInLinks].sort((left, right) => {
+  const rank = link => (featured.indexOf(appId(link)) + 1 || featured.length + 1);
+  return rank(left) - rank(right);
+}).map(link => ({
+  id: appId(link),
+  name: link.querySelector('strong').textContent,
+  summary: link.querySelector('small').textContent,
+  keywords: link.dataset.appSearch,
+  href: link.href,
+  price: 9,
+  icon: link.querySelector('.app-icon'),
+}));
+
+function storeCover(item) {
+  const cover = element('div', '', 'store-cover store-cover--' + item.id);
+  cover.setAttribute('aria-hidden', 'true');
+  if (item.id === 'money') {
+    const sheet = element('div', '', 'cover-sheet cover-money');
+    sheet.append(element('small', 'ยอดคงเหลือ'), element('strong', '฿8,750'));
+    const bars = element('div', '', 'cover-bars');
+    for (const height of [36, 62, 52, 79, 68, 100]) {
+      const bar = element('span');
+      bar.style.setProperty('--height', height + '%');
+      bars.append(bar);
+    }
+    sheet.append(bars, element('small', 'รายรับวันนี้  + ฿1,200'));
+    cover.append(sheet);
+  } else if (item.id === 'certificates') {
+    const sheet = element('div', '', 'cover-sheet cover-certificate');
+    sheet.append(item.icon.cloneNode(true), element('strong', 'ใบประกาศของฉัน'), element('small', 'หลักสูตร · รุ่น · วันที่'));
+    cover.append(sheet);
+  } else if (item.id === 'practice') {
+    cover.append(element('span', '05:00', 'cover-timer'));
+  } else if (item.artwork) {
+    const image = element('img', '', 'store-cover-image');
+    image.src = item.artwork;
+    image.alt = '';
+    image.loading = 'lazy';
+    cover.append(image);
+  } else {
+    cover.append(item.icon?.cloneNode(true) || element('span', '↗', 'app-icon'));
   }
-  list.replaceChildren(...(nodes.length?nodes:[element('p','ไม่พบแอป ลองคำค้นอื่น เช่น ยา หรือ ไลฟ์สด','muted')]));
-  select('global-status').textContent=nodes.length?`พบ ${nodes.length} รายการ`:'ไม่พบแอป';
+  cover.append(element('span', item.external ? '↗' : '▷', 'cover-action'));
+  return cover;
 }
-function labelForSearch(product){return product.comingSoon ? product.price + ' บาท · ยังไม่เปิดขาย' : product.price + ' บาท · จ่ายครั้งเดียว';}
+
+function storeCard(item) {
+  const link = element('a', '', 'store-card');
+  link.href = item.href;
+  if (item.external) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  const info = element('div', '', 'store-card-info');
+  const heading = element('div', '', 'store-card-title');
+  heading.append(element('h2', item.name), element('span', item.external ? 'เว็บภายนอก' : '฿' + item.price, 'store-price'));
+  info.append(heading, element('p', item.summary));
+  if (item.comingSoon) info.append(element('span', 'ยังไม่เปิดขาย', 'store-status'));
+  link.append(storeCover(item), info);
+  return link;
+}
+
+function renderGlobal() {
+  const query = normalize(search.value);
+  const tokens = query.split(/\s+/);
+  const items = [...builtIn, ...products, ...links.map(item => ({
+    id: 'external', name: item.title, summary: 'เปิดเว็บแอป', href: item.url, external: true,
+  }))];
+  const results = items.filter(item => {
+    const text = normalize([item.name, item.summary, item.keywords, item.category].join(' '));
+    const price = item.external ? 'external' : String(item.price);
+    return (!filter || filter === price) && tokens.every(word => text.includes(word));
+  });
+  select('clear-global').hidden = !query;
+  select('found-list').replaceChildren(...(results.length
+    ? results.map(storeCard)
+    : [element('p', 'ไม่พบแอป ลองเปลี่ยนคำค้นหรือตัวกรอง', 'muted')]));
+  select('global-status').textContent = `พบ ${results.length} รายการ`;
+}
 async function loadLinks(){
   select('link-status').textContent='กำลังโหลดลิงก์แอปเพิ่มเติม';
   try{
@@ -225,13 +288,23 @@ async function loadLinks(){
     const list=select('external-apps');
     list.replaceChildren(...links.map(externalTile));list.hidden=!links.length;
     select('link-status').textContent=links.length?`โหลดแอปเพิ่มเติม ${links.length} รายการแล้ว`:'ไม่มีลิงก์แอปเพิ่มเติม';
-    if(search.value)renderGlobal();
+    renderGlobal();
   }catch{select('link-status').textContent='โหลดลิงก์แอปเพิ่มเติมไม่ได้ แอปเดิมยังใช้งานได้';}
 }
 search.addEventListener('input',renderGlobal);
-select('global-search').addEventListener('submit',e=>{e.preventDefault();renderGlobal();if(!select('global-results').hidden)select('global-results-title').focus();});
+select('global-search').addEventListener('submit', event => event.preventDefault());
+storeFilters.addEventListener('click', event => {
+  const target = event.target.closest('button[data-filter]');
+  if (!target) return;
+  filter = target.dataset.filter;
+  for (const button of storeFilters.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button === target));
+  }
+  renderGlobal();
+});
 select('clear-global').addEventListener('click',()=>{search.value='';renderGlobal();search.focus();});
 document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();select('main').focus();});
 window.addEventListener('hashchange',()=>openView(true));
 openView();
+renderGlobal();
 void loadLinks();

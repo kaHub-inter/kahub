@@ -62,16 +62,38 @@ function approval(order){
 }
 async function reload(){
  const {orders}=await call(admin?'admin-list':'list');
- const list=el('purchases');list.replaceChildren();
- for(const order of orders) {
-  const card=node('li');card.className='card';card.append(node('h2',order.title));
-  if(order.status==='PENDING'||admin)card.append(node('p',order.id+' · '+(order.status==='PENDING'?'รอตรวจยอด':'ตรวจยอดแล้ว')));
-  if(admin) {
-   if(order.status==='PENDING')card.append(btn('ตรวจยอด',()=>approval(order)));
-  } else if(order.status==='PENDING')card.append(btn('ดูวิธีชำระ',()=>showPending(order,mode==='developing')));
-  else card.append(btn('เปิดแอป',()=>order.opened?run(()=>open(order)):showCode(order)));
-  list.append(card);
+ const pending = el('purchases');
+ const ready = el('ready-apps');
+ pending.replaceChildren();
+ ready.replaceChildren();
+ for (const order of orders) {
+  const card = node('li');
+  card.className = 'card order-card';
+  const heading = node('h3', order.title);
+  if (admin) {
+   card.append(heading, node('p', order.id + ' · ' + (order.status === 'PENDING' ? 'รอตรวจยอด' : 'ตรวจยอดแล้ว')));
+   if (order.status === 'PENDING') card.append(btn('ตรวจยอด', () => approval(order)));
+   pending.append(card);
+  } else if (order.status === 'PENDING') {
+   const title = node('div');
+   title.className = 'order-title';
+   title.append(heading, node('strong', '฿9'));
+   const steps = node('ol');
+   steps.className = 'order-steps';
+   const current = node('li', 'รอตรวจยอด');
+   current.setAttribute('aria-current', 'step');
+   steps.append(node('li', '✓ สั่งซื้อ'), current, node('li', 'เปิดแอป'));
+   card.classList.add('order-pending');
+   card.append(title, steps, btn('ดูวิธีชำระ', () => showPending(order, mode === 'developing')));
+   pending.append(card);
+  } else {
+   card.classList.add('order-ready');
+   card.append(heading, btn('เปิดแอป ›', () => order.opened ? run(() => open(order)) : showCode(order)));
+   ready.append(card);
+  }
  }
+ el('pending-group').hidden = !pending.childElementCount;
+ el('ready-group').hidden = !ready.childElementCount;
  msg(orders.length?(admin?'รายการออเดอร์ล่าสุด':'รายการของบัญชี LINE นี้'):(admin?'ยังไม่มีออเดอร์':'ยังไม่มีแอปที่ซื้อในบัญชีนี้'));
  if(!admin)el('buy').hidden=false;
 }
@@ -87,7 +109,7 @@ async function connect(){
   }
   if(liff.isInClient())el('open-line').hidden=true;
   await reload();
-  try{const p=await liff.getProfile();el('name').textContent=p.displayName||'บัญชี LINE';el('profile').hidden=false;const u=p.pictureUrl?new URL(p.pictureUrl):null;if(u?.protocol==='https:'&&['profile.line-scdn.net','profile.line-apps.com'].includes(u.hostname)){el('avatar').hidden=false;el('avatar').src=u.href;}}catch{}
+  try{if(!liff.isInClient())return;const p=await liff.getProfile();el('name').textContent=p.displayName||'บัญชี LINE';el('profile').hidden=false;const u=p.pictureUrl?new URL(p.pictureUrl):null;if(u?.protocol==='https:'&&['profile.line-scdn.net','profile.line-apps.com'].includes(u.hostname)){el('avatar').hidden=false;el('avatar').src=u.href;}}catch{}
  }catch(e){report(e)}
 }
 for(const [id,title] of Object.entries(APPS)){const o=node('option',title);o.value=id;el('product').append(o);}

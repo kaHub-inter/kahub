@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>แอปของฉัน | KAHUB</title>
-<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/store.css">
+<link rel="icon" href="/icon.svg">
 <style>
 body{background:#f7f0fc;color:#271932}
 .mine{max-width:38rem;margin:auto;padding:1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom))}
@@ -63,7 +63,7 @@ body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
 .mine .pay-actions .pay-note{text-align:center;margin:3px 0 0}
 @media(max-width:600px){.mine #order-dialog.payment-sheet{width:100%;max-height:94dvh;margin:auto 0 0;border-radius:22px 22px 0 0}}
 @media(max-width:380px){.mine .payment-flow{padding-inline:12px}.mine .pay-actions{margin-inline:-12px;padding-inline:12px}}
-</style></head><body>
+</style><link rel="stylesheet" href="/store.css"></head><body>
 <nav class="my-nav-top" aria-label="เมนูด้านบน">
   <a class="my-brand" data-store-link href="/"><img src="/icon.svg" width="30" height="30" alt="">Kahub.biz</a>
   <div class="my-links"><a data-store-link href="/">หน้าร้าน</a><a data-my-link href="/my-app/?kabiz=published" aria-current="page">แอปของฉัน</a><a href="https://line.me/R/ti/p/@027xedej">ติดต่อร้าน</a></div>
@@ -71,15 +71,23 @@ body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
 <main class="mine">
 <a class="button secondary previous-store" data-store-link href="/">‹ กลับหน้าร้าน</a>
 <header class="account-head"><img src="/icon.svg" width="44" height="44" alt=""><div><h1>แอปของฉัน</h1><p class="eyebrow">ดูและเปิดแอปที่ซื้อจากบัญชี LINE นี้</p></div></header>
-<section class="card" aria-label="บัญชีและรายการซื้อ">
-  <div class="profile" id="profile" hidden><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><strong id="name"></strong></div>
+<section class="card account-summary" aria-label="บัญชีและรายการซื้อ">
+  <div class="profile" id="profile" hidden><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><strong id="name"></strong><span class="line-connected">เชื่อมต่อแล้ว</span></div>
   <p id="status" role="status" aria-live="polite">รายชื่อแอปจะแสดงตามบัญชี LINE ที่ซื้อ</p>
   <button type="button" class="button" id="action" hidden>เข้าสู่ระบบด้วย LINE</button>
   <a class="button secondary" id="open-line" href="https://miniapp.line.me/2013113774-WinH0ikP/my-app/?kabiz=developing">เปิดเวอร์ชันทดสอบใน LINE</a>
 </section>
-<section class="card" id="buy" hidden aria-label="สร้างออเดอร์"><h2>สั่งซื้อแอป</h2><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></div></section>
 <dialog id="order-dialog"><form method="dialog" class="order-dismiss"><button class="secondary" aria-label="ปิดหน้าต่าง">×</button></form><div id="order-detail"></div></dialog>
-<ul class="purchase-list" id="purchases" aria-label="รายการแอปที่ซื้อ"></ul>
+<section id="pending-group" hidden>
+  <h2 id="purchase-heading">คำสั่งซื้อ</h2>
+  <ul class="purchase-list" id="purchases" aria-labelledby="purchase-heading"></ul>
+</section>
+<section id="ready-group" hidden>
+  <h2 id="ready-heading">พร้อมใช้งาน</h2>
+  <ul class="purchase-list" id="ready-apps" aria-labelledby="ready-heading"></ul>
+</section>
+<details class="card" id="buy" hidden><summary>สั่งซื้อแอป</summary><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></div></details>
+<p class="mine-back"><a class="button secondary" data-store-link href="/">ดูแอปในร้าน</a></p>
 <p class="mine-help-link"><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
 <noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>
 
