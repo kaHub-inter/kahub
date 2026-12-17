@@ -1,10 +1,8 @@
-const LINE_URL = 'https://line.me/R/ti/p/@027xedej';
 const products = [
   {
     id:'taxtidy',name:'TaxTidy · สมุดบันทึกภาษี',category:'การเงินและเอกสาร',
     artwork:'./artwork/taxtidy.svg',href:'./apps/taxtidy/preview.html',
     summary:'จดรายรับรายจ่ายและเก็บใบเสร็จให้เป็นที่เดียว สำหรับคนขายของและฟรีแลนซ์',
-    details:'เก็บหลักฐานและเตรียมข้อมูลให้พร้อม โดยไม่ต้องไล่หาจากแชตและแกลเลอรี',
     price:399, comingSoon:true,
   },
   {
@@ -12,14 +10,12 @@ const products = [
     artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
     price:9,
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
-    details:'เลือกบทฝึกตามวัน ฟังประโยคเมื่ออุปกรณ์รองรับ ลองตอบคำถาม และกลับมาฝึกต่อได้บนเครื่องเดิม',
   },
   {
     id:'live-script',name:'ไลฟ์คล่อง 7 วัน',category:'ขายออนไลน์',
     artwork:'./artwork/live.webp',href:'./apps/live/preview.html',
     price:9,
     summary:'เตรียมสคริปต์เปิดไลฟ์ ตอบคอมเมนต์ และปิดการขายด้วยคำพูดของร้านคุณ',
-    details:'เลือกหัวข้อฝึก ใส่ชื่อร้านและสินค้า ปรับบทพูดแล้วคัดลอกไปใช้ได้ แอปนี้เป็นเครื่องมือฝึกบนเว็บ',
   },
 ];
 
@@ -34,68 +30,12 @@ function element(tag, text, className) {
   return node;
 }
 
-function button(text, action, className) {
-  const node = element('button', text, className);
-  node.type = 'button';
-  node.addEventListener('click', action);
-  return node;
-}
-
-function previewLink(product) {
-  const link=element('a','ดูพรีวิว','button');link.href=product.href;link.target='_blank';link.rel='noopener';
-  link.setAttribute('aria-label','ดูพรีวิว '+product.name);
-  return link;
-}
-
-function renderCatalog() {
-  const query = select('query').value.trim().normalize().toLocaleLowerCase('th');
-  const category = select('category').value;
-  const results = products.filter(product =>
-    (!category || product.category === category) &&
-    [product.name, product.category, product.summary].join(' ').normalize().toLocaleLowerCase('th').includes(query)
-  );
-  select('result').textContent = results.length
-    ? `พบ ${results.length} รายการ`
-    : 'ไม่พบรายการ ลองเปลี่ยนคำค้นหรือหมวดหมู่';
-  select('products').replaceChildren(...results.map(productCard));
-}
-
-function productCard(product) {
-  const card = element('article', '', 'card');
-  const tile = element('div', '', 'tile');
-  const art = element('img');
-  art.src = product.artwork;
-  art.alt = '';
-  art.width = 900;
-  art.height = 600;
-  tile.append(art);
-  const meta = element('div', '', 'meta');
-  meta.append(element('span', product.comingSoon ? 'ยังไม่เปิดขาย' : 'จ่ายครั้งเดียว', 'tag'));
-  if (product.price) meta.append(element('strong', product.price + ' บาท · จ่ายครั้งเดียว'));
-  const actions = element('div', '', 'actions');
-  actions.append(previewLink(product));
-  card.append(tile, meta, element('h3', product.name), element('p', product.summary, 'muted'), actions);
-  return card;
-}
-
 function showPanel(title, ...content) {
   select('panel-title').textContent = title;
   panelBody.replaceChildren(...content);
   if (!panel.open) panel.showModal();
   else panel.querySelector('button').focus();
 }
-
-function showDetails(product) {
-  showPanel(product.name,element('p','เว็บแอป · '+product.category,'muted'),
-    element('p', product.details),previewLink(product));
-}
-
-for (const category of new Set(products.map(product => product.category))) {
-  select('category').add(new Option(category, category));
-}
-select('query').addEventListener('input', renderCatalog);
-select('category').addEventListener('change', renderCatalog);
-renderCatalog();
 
 // Chrome presents the install confirmation only after a person taps a control.
 let installPrompt, installBusy = false, installedThisSession = false;
@@ -163,19 +103,33 @@ let links = [];
 let currentView;
 function normalize(value) { return String(value).normalize('NFKC').trim().toLocaleLowerCase('th'); }
 const builtInLinks = [...document.querySelectorAll('[data-app-search]')];
-function externalTile(item) {
-  const link = element('a','','app-tile');
-  link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
-  const icon=element('span','↗','app-icon');icon.setAttribute('aria-hidden','true');
-  const copy=element('span','','app-copy');copy.append(element('strong',item.title),element('small','เปิดเว็บแอป'));
-  link.append(icon,copy,element('span','เปิด','tag'));return link;
+function appTile(item) {
+  const link = element('a', '', 'app-tile');
+  link.href = item.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const icon = element('span', item.external ? '↗' : '', 'app-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  if (item.artwork) {
+    const image = document.createElement('img');
+    image.src = item.artwork;
+    image.alt = '';
+    image.width = 32;
+    image.height = 32;
+    icon.append(image);
+  }
+  const copy = element('span', '', 'app-copy');
+  copy.append(element('strong', item.name), element('small', item.summary));
+  if (item.comingSoon) copy.append(element('small', 'ยังไม่เปิดขาย', 'store-status'));
+  link.append(icon, copy, element('span', item.external ? 'เปิด' : item.price + ' บาท', 'tag'));
+  return link;
 }
 function openView(focus=false) {
   const hash=location.hash;
-  const view=hash==='#free'?'free':hash==='#catalog'?'catalog':'home';
+  const view = hash === '#free' || hash === '#catalog' ? 'free' : 'home';
   const changed=view!==currentView;
   currentView=view;
-  for(const key of ['home','free','catalog'])select(key).hidden=key!==view;
+  for(const key of ['home','free'])select(key).hidden=key!==view;
   select('section-nav').hidden=view==='home';
   select('main').classList.toggle('with-search-home',view==='home');
   for(const a of document.querySelectorAll('#section-nav nav a')){
@@ -184,25 +138,48 @@ function openView(focus=false) {
   if(changed&&focus){
     window.scrollTo(0,0);
     if(view==='home')search.focus({preventScroll:true});
-    else select(view==='free'?'free-title':'catalog-title').focus({preventScroll:true});
+    else select('free-title').focus({preventScroll:true});
   }
 }
 const storeFilters = select('store-filters');
 let filter = '';
-const appId = link => new URL(link.href).pathname.split('/').at(-2);
-const featured = ['money', 'certificates', 'practice'];
-const builtIn = [...builtInLinks].sort((left, right) => {
-  const rank = link => (featured.indexOf(appId(link)) + 1 || featured.length + 1);
-  return rank(left) - rank(right);
-}).map(link => ({
-  id: appId(link),
+const builtIn = builtInLinks.map(link => ({
+  id: new URL(link.href).pathname.split('/').at(-2),
   name: link.querySelector('strong').textContent,
   summary: link.querySelector('small').textContent,
   keywords: link.dataset.appSearch,
+  category: link.dataset.category,
   href: link.href,
   price: 9,
   icon: link.querySelector('.app-icon'),
+  tile: link,
 }));
+const featured = ['money', 'certificates', 'practice'];
+const featuredRank = item => (featured.indexOf(item.id) + 1 || featured.length + 1);
+const homeBuiltIn = [...builtIn].sort((left, right) => featuredRank(left) - featuredRank(right));
+
+const appSearch = select('query');
+const appCategory = select('category');
+const listedApps = [...builtIn, ...products].sort((a, b) => Number(Boolean(a.comingSoon)) - Number(Boolean(b.comingSoon)));
+const appCategoryNames = new Set(listedApps.map(item => item.category));
+for (const category of appCategoryNames) appCategory.add(new Option(category, category));
+
+function appMatches(item, query) {
+  const text = normalize([item.name, item.summary, item.keywords, item.category].join(' '));
+  return query.split(/\s+/).every(word => text.includes(word));
+}
+
+function renderAppList() {
+  const query = normalize(appSearch.value);
+  const category = appCategory.value;
+  const results = [...listedApps, ...links].filter(item =>
+    (!category || item.category === category) && appMatches(item, query)
+  );
+  select('free-apps').replaceChildren(...results.map(item => item.tile ?? appTile(item)));
+  select('result').textContent = results.length
+    ? `พบ ${results.length} รายการ`
+    : 'ไม่พบแอป ลองเปลี่ยนคำค้นหรือหมวดหมู่';
+}
 
 function storeCover(item) {
   const cover = element('div', '', 'store-cover store-cover--' + item.id);
@@ -255,14 +232,9 @@ function storeCard(item) {
 
 function renderGlobal() {
   const query = normalize(search.value);
-  const tokens = query.split(/\s+/);
-  const items = [...builtIn, ...products, ...links.map(item => ({
-    id: 'external', name: item.title, summary: 'เปิดเว็บแอป', href: item.url, external: true,
-  }))];
-  const results = items.filter(item => {
-    const text = normalize([item.name, item.summary, item.keywords, item.category].join(' '));
+  const results = [...homeBuiltIn, ...products, ...links].filter(item => {
     const price = item.external ? 'external' : String(item.price);
-    return (!filter || filter === price) && tokens.every(word => text.includes(word));
+    return (!filter || filter === price) && appMatches(item, query);
   });
   select('clear-global').hidden = !query;
   select('found-list').replaceChildren(...(results.length
@@ -282,15 +254,19 @@ async function loadLinks(){
       if(!title || title.length>90 || typeof item.url!=='string' || item.url.length>2048)return [];
       try{
         const url=new URL(item.url);
-        return url.protocol==='https:'&&!url.username&&!url.password?[{title,url:url.href}]:[];
+        return url.protocol === 'https:' && !url.username && !url.password
+          ? [{id: 'external', name: title, summary: 'เปิดเว็บแอป', href: url.href, external: true, category: 'เว็บภายนอก'}]
+          : [];
       }catch{return [];}
     });
-    const list=select('external-apps');
-    list.replaceChildren(...links.map(externalTile));list.hidden=!links.length;
+    if (links.length) appCategory.add(new Option('เว็บภายนอก', 'เว็บภายนอก'));
+    renderAppList();
     select('link-status').textContent=links.length?`โหลดแอปเพิ่มเติม ${links.length} รายการแล้ว`:'ไม่มีลิงก์แอปเพิ่มเติม';
     renderGlobal();
   }catch{select('link-status').textContent='โหลดลิงก์แอปเพิ่มเติมไม่ได้ แอปเดิมยังใช้งานได้';}
 }
+appSearch.addEventListener('input', renderAppList);
+appCategory.addEventListener('change', renderAppList);
 search.addEventListener('input',renderGlobal);
 select('global-search').addEventListener('submit', event => event.preventDefault());
 storeFilters.addEventListener('click', event => {
@@ -306,5 +282,6 @@ select('clear-global').addEventListener('click',()=>{search.value='';renderGloba
 document.querySelector('.skip-link').addEventListener('click',event=>{event.preventDefault();select('main').focus();});
 window.addEventListener('hashchange',()=>openView(true));
 openView();
+renderAppList();
 renderGlobal();
 void loadLinks();

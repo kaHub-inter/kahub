@@ -36,6 +36,8 @@ body.storefront {background:#fff}
 .store-card p {margin:.12rem 0 0;color:var(--muted);font-size:.85rem}
 .store-price,.store-status {flex:none;border-radius:99px;padding:.2rem .5rem;background:white;color:#06467f;font-size:.8rem;font-weight:750}
 .store-status {display:inline-block;margin-top:.3rem;background:#fff1dc;color:#71410a}
+.storefront .app-icon img {object-fit:cover;border-radius:.35rem}
+.storefront .app-copy .store-status {display:inline-block;margin-top:.22rem;color:#71410a}
 .line-profile:not([hidden]) {display:flex;align-items:center;gap:.68rem;padding:.65rem .75rem;border:1px solid #cfe3f7;border-radius:1rem;background:#edf6ff}
 .line-profile-avatar {width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;background:#0760aa;color:white;text-align:center;line-height:44px;font-weight:800}
 .line-profile small, .line-profile strong {display:block;overflow-wrap:anywhere}
