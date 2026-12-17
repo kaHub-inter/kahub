@@ -7,8 +7,8 @@
   "start_url": "/apps/live/",
   "scope": "/apps/live/",
   "display": "standalone",
-  "background_color": "#faf8ff",
-  "theme_color": "#aa3a55",
+  "background_color": "#faf7ff",
+  "theme_color": "#54234f",
   "icons": [
     {
       "src": "./icon-192.png",

@@ -7,8 +7,8 @@
   "start_url": "/apps/money/",
   "scope": "/apps/money/",
   "display": "standalone",
-  "background_color": "#faf8ff",
-  "theme_color": "#14676b",
+  "background_color": "#faf7ff",
+  "theme_color": "#54234f",
   "icons": [
     {
       "src": "./icon-192.png",

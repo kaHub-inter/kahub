@@ -18,14 +18,9 @@ async function connectLine() {
   await liff.init({liffId: ids.get(mode)});
   if (!liff.isInClient()) return;
 
-  document.body.classList.add('kahub-line');
-  const dock = document.getElementById('line-dock');
   const myApps = new URL('./my-app/', location.href);
   myApps.searchParams.set('kabiz', mode);
-  dock.querySelector('a').href = './?kabiz=' + mode;
-  document.getElementById('line-dock-apps').href = myApps.href;
   document.getElementById('line-profile-link').href = myApps.href;
-  dock.hidden = false;
   if (!liff.isLoggedIn()) return;
 
   const profile = await liff.getProfile();

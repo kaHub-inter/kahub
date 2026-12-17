@@ -7,8 +7,8 @@
   "start_url": "/apps/contacts/",
   "scope": "/apps/contacts/",
   "display": "standalone",
-  "background_color": "#faf8ff",
-  "theme_color": "#364c95",
+  "background_color": "#faf7ff",
+  "theme_color": "#54234f",
   "icons": [
     {
       "src": "./contacts/icon-192.png",

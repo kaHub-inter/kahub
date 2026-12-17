@@ -1,5 +1,5 @@
 .shell{width:min(calc(100% - 1.5rem),var(--shell));margin-inline:auto}
-.top{background:#fdfaff;border-bottom:1px solid var(--border)}
+.top{background:var(--surface);border-bottom:1px solid var(--border)}
 .bar{display:flex;min-height:3.65rem;align-items:center;gap:.3rem;padding-block:.35rem;flex-wrap:wrap}
 .brand{min-height:44px;display:flex;align-items:center;gap:.32rem;margin-right:auto;font-weight:800;text-decoration:none;color:var(--ink);font-size:1rem;white-space:nowrap}
 .brand img{width:34px;height:34px}
@@ -53,7 +53,7 @@ nav.actions{gap:.18rem}
 .browse-page{max-width:56rem;margin-inline:auto}
 .back-link{margin-bottom:.75rem}
 .additional-apps{margin-top:.8rem}
-.app-icon.practice{background:#e8e2fa}.app-icon.health{background:#f5e5f0}.app-icon.money{background:#e3edf9}.app-icon.contacts{background:#f2e5fa}
+.app-icon.practice{background:#f0e4ff}.app-icon.health{background:#f4e9fa}.app-icon.money{background:#ede2fa}.app-icon.contacts{background:#f0e6ff}
 
 .home-install:has(.install-action[hidden]):has(.feedback:empty){display:none}
 .home-install .install-action{background:transparent;color:var(--purple-dark);text-decoration:underline;text-underline-offset:.24em;min-height:44px;margin-inline:auto}
@@ -63,11 +63,8 @@ nav.actions{gap:.18rem}
 
 /* On an Android browser, keep the install action within thumb reach. */
 @media(max-width:47.99rem){
-  body:has(#home:not([hidden]) #home-install:not([hidden])){padding-bottom:calc(4.2rem + env(safe-area-inset-bottom,0px))}
   #home .home-install:has(.install-action:not([hidden])){
-    position:fixed;inset-inline:0;bottom:0;z-index:7;
-    padding:.38rem 1rem calc(.48rem + env(safe-area-inset-bottom,0px));
-    background:#fdfaff;border-top:1px solid var(--border);
+    order:0;
   }
   #home .home-install .install-action{
     display:flex;width:min(100%,24rem);min-height:50px;
@@ -75,6 +72,3 @@ nav.actions{gap:.18rem}
   }
   #home .home-install .install-action:not(:disabled):hover{background:var(--purple-dark)}
 }
-
-.catalog-filters{grid-template-columns:1fr}
-@media(min-width:35rem){.catalog-filters{grid-template-columns:2fr 1fr}.catalog-filters .search-field{grid-column:auto}}

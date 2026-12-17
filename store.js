@@ -1,12 +1,12 @@
 const products = [
   {
-    id:'taxtidy',name:'TaxTidy · สมุดบันทึกภาษี',category:'การเงินและเอกสาร',
+    id:'taxtidy',name:'TaxTidy · สมุดบันทึกภาษี',category:'เงินและเอกสาร',
     artwork:'./artwork/taxtidy.svg',href:'./apps/taxtidy/preview.html',
     summary:'จดรายรับรายจ่ายและเก็บใบเสร็จให้เป็นที่เดียว สำหรับคนขายของและฟรีแลนซ์',
     price:399, comingSoon:true,
   },
   {
-    id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและการทำงาน',
+    id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและงาน',
     artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
     price:9,
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
@@ -119,9 +119,9 @@ function appTile(item) {
     icon.append(image);
   }
   const copy = element('span', '', 'app-copy');
-  copy.append(element('strong', item.name), element('small', item.summary));
+  copy.append(element('strong', item.name));
   if (item.comingSoon) copy.append(element('small', 'ยังไม่เปิดขาย', 'store-status'));
-  link.append(icon, copy, element('span', item.external ? 'เปิด' : item.price + ' บาท', 'tag'));
+  link.append(icon, copy, element('span', item.external ? 'เว็บ' : '฿' + item.price, 'tag'));
   return link;
 }
 function openView(focus=false) {
@@ -137,7 +137,7 @@ function openView(focus=false) {
   }
   if(changed&&focus){
     window.scrollTo(0,0);
-    if(view==='home')search.focus({preventScroll:true});
+    if(view==='home')select('home-title').focus({preventScroll:true});
     else select('free-title').focus({preventScroll:true});
   }
 }
@@ -146,7 +146,7 @@ let filter = '';
 const builtIn = builtInLinks.map(link => ({
   id: new URL(link.href).pathname.split('/').at(-2),
   name: link.querySelector('strong').textContent,
-  summary: link.querySelector('small').textContent,
+  summary: link.dataset.summary,
   keywords: link.dataset.appSearch,
   category: link.dataset.category,
   href: link.href,
@@ -154,15 +154,26 @@ const builtIn = builtInLinks.map(link => ({
   icon: link.querySelector('.app-icon'),
   tile: link,
 }));
-const featured = ['money', 'certificates', 'practice'];
+const featured = ['money', 'practice', 'certificates'];
 const featuredRank = item => (featured.indexOf(item.id) + 1 || featured.length + 1);
 const homeBuiltIn = [...builtIn].sort((left, right) => featuredRank(left) - featuredRank(right));
 
 const appSearch = select('query');
-const appCategory = select('category');
+const appSearchForm = select('app-search');
+const appSearchToggle = select('app-search-toggle');
+const appCategories = select('app-categories');
 const listedApps = [...builtIn, ...products].sort((a, b) => Number(Boolean(a.comingSoon)) - Number(Boolean(b.comingSoon)));
-const appCategoryNames = new Set(listedApps.map(item => item.category));
-for (const category of appCategoryNames) appCategory.add(new Option(category, category));
+let selectedCategory = '';
+
+function addCategory(category) {
+  const button = element('button', category, 'secondary');
+  button.type = 'button';
+  button.dataset.category = category;
+  button.setAttribute('aria-pressed', 'false');
+  appCategories.append(button);
+}
+
+for (const category of new Set(listedApps.map(item => item.category))) addCategory(category);
 
 function appMatches(item, query) {
   const text = normalize([item.name, item.summary, item.keywords, item.category].join(' '));
@@ -171,62 +182,72 @@ function appMatches(item, query) {
 
 function renderAppList() {
   const query = normalize(appSearch.value);
-  const category = appCategory.value;
   const results = [...listedApps, ...links].filter(item =>
-    (!category || item.category === category) && appMatches(item, query)
+    (!selectedCategory || item.category === selectedCategory) && appMatches(item, query)
   );
   select('free-apps').replaceChildren(...results.map(item => item.tile ?? appTile(item)));
-  select('result').textContent = results.length
-    ? `พบ ${results.length} รายการ`
-    : 'ไม่พบแอป ลองเปลี่ยนคำค้นหรือหมวดหมู่';
+  const status = select('result');
+  status.classList.toggle('sr-only', results.length > 0);
+  status.textContent = results.length ? `พบ ${results.length} รายการ` : 'ไม่พบแอป ลองเปลี่ยนคำค้นหรือหมวดหมู่';
+}
+
+function setAppSearchOpen(open) {
+  appSearchForm.hidden = !open;
+  appSearchToggle.setAttribute('aria-expanded', String(open));
+  appSearchToggle.setAttribute('aria-label', open ? 'ปิดการค้นหา' : 'ค้นหาแอป');
+  if (open) {
+    appSearch.focus();
+  } else {
+    appSearch.value = '';
+    renderAppList();
+    appSearchToggle.focus();
+  }
 }
 
 function storeCover(item) {
   const cover = element('div', '', 'store-cover store-cover--' + item.id);
   cover.setAttribute('aria-hidden', 'true');
-  if (item.id === 'money') {
-    const sheet = element('div', '', 'cover-sheet cover-money');
-    sheet.append(element('small', 'ยอดคงเหลือ'), element('strong', '฿8,750'));
-    const bars = element('div', '', 'cover-bars');
-    for (const height of [36, 62, 52, 79, 68, 100]) {
-      const bar = element('span');
-      bar.style.setProperty('--height', height + '%');
-      bars.append(bar);
-    }
-    sheet.append(bars, element('small', 'รายรับวันนี้  + ฿1,200'));
-    cover.append(sheet);
-  } else if (item.id === 'certificates') {
-    const sheet = element('div', '', 'cover-sheet cover-certificate');
-    sheet.append(item.icon.cloneNode(true), element('strong', 'ใบประกาศของฉัน'), element('small', 'หลักสูตร · รุ่น · วันที่'));
-    cover.append(sheet);
-  } else if (item.id === 'practice') {
-    cover.append(element('span', '05:00', 'cover-timer'));
-  } else if (item.artwork) {
-    const image = element('img', '', 'store-cover-image');
-    image.src = item.artwork;
-    image.alt = '';
-    image.loading = 'lazy';
-    cover.append(image);
-  } else {
-    cover.append(item.icon?.cloneNode(true) || element('span', '↗', 'app-icon'));
-  }
-  cover.append(element('span', item.external ? '↗' : '▷', 'cover-action'));
+  const image = element('img', '', 'store-cover-image');
+  image.src = './artwork/money-feature.jpg';
+  image.alt = '';
+  image.fetchPriority = 'high';
+  cover.append(image);
   return cover;
 }
 
+function storeIcon(item) {
+  const icon = item.icon?.cloneNode(true) || element('span', item.external ? '↗' : '', 'app-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  if (!item.icon && item.artwork) {
+    const image = element('img');
+    image.src = item.artwork;
+    image.alt = '';
+    image.loading = 'lazy';
+    icon.append(image);
+  }
+  return icon;
+}
+
 function storeCard(item) {
-  const link = element('a', '', 'store-card');
+  const featured = item.id === 'money';
+  const link = element('a', '', featured ? 'store-card store-card-featured' : 'store-card store-card-compact');
   link.href = item.href;
   if (item.external) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
   }
   const info = element('div', '', 'store-card-info');
-  const heading = element('div', '', 'store-card-title');
-  heading.append(element('h2', item.name), element('span', item.external ? 'เว็บภายนอก' : '฿' + item.price, 'store-price'));
-  info.append(heading, element('p', item.summary));
+  const price = element('span', item.external ? 'เว็บภายนอก' : '฿' + item.price, 'store-price');
+  info.append(element('h2', item.name));
+  if (featured) {
+    const actions = element('div', '', 'store-card-actions');
+    actions.append(price, element('span', 'ดูแอป', 'store-card-action'));
+    info.append(element('p', item.summary), actions);
+  } else {
+    info.append(price);
+  }
   if (item.comingSoon) info.append(element('span', 'ยังไม่เปิดขาย', 'store-status'));
-  link.append(storeCover(item), info);
+  link.append(featured ? storeCover(item) : storeIcon(item), info);
   return link;
 }
 
@@ -259,14 +280,31 @@ async function loadLinks(){
           : [];
       }catch{return [];}
     });
-    if (links.length) appCategory.add(new Option('เว็บภายนอก', 'เว็บภายนอก'));
+    if (links.length) addCategory('เว็บภายนอก');
     renderAppList();
     select('link-status').textContent=links.length?`โหลดแอปเพิ่มเติม ${links.length} รายการแล้ว`:'ไม่มีลิงก์แอปเพิ่มเติม';
     renderGlobal();
   }catch{select('link-status').textContent='โหลดลิงก์แอปเพิ่มเติมไม่ได้ แอปเดิมยังใช้งานได้';}
 }
 appSearch.addEventListener('input', renderAppList);
-appCategory.addEventListener('change', renderAppList);
+appSearchToggle.addEventListener('click', () => setAppSearchOpen(appSearchForm.hidden));
+appSearchForm.addEventListener('submit', event => {
+  event.preventDefault();
+  appSearchToggle.focus();
+});
+appSearchForm.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  setAppSearchOpen(false);
+});
+appCategories.addEventListener('click', event => {
+  const button = event.target.closest('button[data-category]');
+  if (!button) return;
+  appCategories.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-pressed', 'true');
+  selectedCategory = button.dataset.category;
+  renderAppList();
+});
 search.addEventListener('input',renderGlobal);
 select('global-search').addEventListener('submit', event => event.preventDefault());
 storeFilters.addEventListener('click', event => {

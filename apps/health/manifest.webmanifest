@@ -7,8 +7,8 @@
   "start_url": "/apps/health/",
   "scope": "/apps/health/",
   "display": "standalone",
-  "background_color": "#faf8ff",
-  "theme_color": "#a03158",
+  "background_color": "#faf7ff",
+  "theme_color": "#54234f",
   "icons": [
     {
       "src": "./icon-192.png",

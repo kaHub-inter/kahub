@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const PREFIX = `kahub-store:${SCOPE}:`;
-const CACHE = PREFIX + '18';
+const CACHE = PREFIX + '23';
 const SHELL = [
   'index.html', 'account.html', 'manage.html', 'manage.js', 'store.css', 'store.js', 'manifest.webmanifest',
   'ui/manage.css', 'ui/local-app.js', 'ui/export-local.js', 'ui/navigation.css', 'ui/nav.js', 'ui/tokens.css', 'ui/atoms.css', 'ui/molecules.css', 'ui/layouts.css',
@@ -8,7 +8,7 @@ const SHELL = [
   'apps/index.html', 'apps/apps.css', 'apps/apps.js', 'apps/practice-timer.js',
   'apps/english.js', 'apps/english-content.js', 'apps/live.js',
   'apps/certificates.webmanifest', 'apps/practice.webmanifest', 'apps/health.webmanifest', 'apps/money.webmanifest', 'apps/contacts.webmanifest',
-  'icon.svg', 'icon-192.png', 'icon-512.png', 'artwork/english.webp', 'artwork/live.webp', 'artwork/taxtidy.svg', 'apps/taxtidy/preview.html', 'apps/catalog.json',
+  'icon.svg', 'icon-192.png', 'icon-512.png', 'artwork/money-feature.jpg', 'artwork/english.webp', 'artwork/live.webp', 'artwork/taxtidy.svg', 'apps/taxtidy/preview.html', 'apps/catalog.json',
   'apps/distribution.js',
   'apps/distribution.css',
   'apps/certificates/preview.html',

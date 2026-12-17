@@ -7,8 +7,8 @@
   "start_url": "/apps/practice/",
   "scope": "/apps/practice/",
   "display": "standalone",
-  "background_color": "#faf8ff",
-  "theme_color": "#286453",
+  "background_color": "#faf7ff",
+  "theme_color": "#54234f",
   "icons": [
     {
       "src": "./icon-192.png",
