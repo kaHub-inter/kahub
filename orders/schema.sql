@@ -13,4 +13,9 @@ CREATE TABLE IF NOT EXISTS kahub_mini_orders (
  CHECK ((status='APPROVED') = (bank_ref IS NOT NULL AND approved_at IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS kahub_mini_pending ON kahub_mini_orders (created_at DESC) WHERE status='PENDING';
+-- Additive migration: safe on existing orders; apply before enabling the new flow.
+ALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS slip_cipher text;
+ALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS slip_hash text;
+ALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS slip_received_at timestamptz;
 COMMIT;
+
