@@ -30,6 +30,14 @@ function paymentStep(number,title,summary){
  const copy=node('div'), info=node('p',summary);info.className='pay-note';copy.append(node('h3',title),info);step.append(badge,copy);return step;
 }
 function showPending(order,test){
+ if(order.payment==='stripe'){
+  const box=node('div');
+  box.append(node('h2','ชำระผ่าน Stripe'),node('p',order.title+' · '+order.amount+' บาท'),node('p',test?'ทดสอบผ่าน Stripe Test Mode':'เลือกวิธีชำระเงินที่ Stripe แล้วกลับมาดูแอปของคุณ'),btn('ไปที่ Stripe เพื่อชำระเงิน',()=>run(async()=>{
+   const {url}=await call('checkout',{id:order.id});
+   if(url){const target=new URL(url);if(target.origin!=='https://checkout.stripe.com')throw Error('unavailable');location.assign(target.href);}else{dialog.close();await reload();msg('กำลังตรวจสอบยอด กรุณากดอัปเดตสถานะอีกครั้ง');}
+  })));
+  showDialog(box);return;
+ }
  const box=node('div');
  if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
  box.className='payment-flow';
@@ -72,12 +80,13 @@ async function reload(){
   const heading = node('h3', order.title);
   if (admin) {
    card.append(heading, node('p', order.id + ' · ' + (order.status === 'PENDING' ? 'รอตรวจยอด' : 'ตรวจยอดแล้ว')));
-   if (order.status === 'PENDING') card.append(btn('ตรวจยอด', () => approval(order)));
+   if (order.status === 'PENDING' && order.payment==='manual') card.append(btn('ตรวจยอด', () => approval(order)));
+   if (order.payment==='stripe') card.append(node('p','Stripe · '+order.amount+' บาท'));
    pending.append(card);
   } else if (order.status === 'PENDING') {
    const title = node('div');
    title.className = 'order-title';
-   title.append(heading, node('strong', '฿9'));
+   title.append(heading, node('strong', '฿'+order.amount));
    const steps = node('ol');
    steps.className = 'order-steps';
    const current = node('li', 'รอตรวจยอด');
@@ -88,13 +97,14 @@ async function reload(){
    pending.append(card);
   } else {
    card.classList.add('order-ready');
-   card.append(heading, btn('เปิดแอป ›', () => order.opened ? run(() => open(order)) : showCode(order)));
+   card.append(heading, btn('เปิดแอป ›', () => (order.opened||order.payment==='stripe') ? run(() => open(order)) : showCode(order)));
    ready.append(card);
   }
  }
  el('pending-group').hidden = !pending.childElementCount;
  el('ready-group').hidden = !ready.childElementCount;
  msg(orders.length?(admin?'รายการออเดอร์ล่าสุด':'รายการของบัญชี LINE นี้'):(admin?'ยังไม่มีออเดอร์':'ยังไม่มีแอปที่ซื้อในบัญชีนี้'));
+ el('refresh-orders').hidden=false;
  if(!admin)el('buy').hidden=false;
 }
 async function connect(){
@@ -109,11 +119,18 @@ async function connect(){
   }
   if(liff.isInClient())el('open-line').hidden=true;
   await reload();
+  if(!admin && query.get('payment')==='return'){
+   msg('กำลังตรวจสอบการชำระเงิน');
+   for(let i=0;i<4;i++){await new Promise(resolve=>setTimeout(resolve,1800));await reload();}
+  }
+  const app=query.get('app');
+  if(!admin && Object.hasOwn(APPS,app)){el('buy').open=true;el('product').value=app;}
   try{if(!liff.isInClient())return;const p=await liff.getProfile();el('name').textContent=p.displayName||'บัญชี LINE';el('profile').hidden=false;const u=p.pictureUrl?new URL(p.pictureUrl):null;if(u?.protocol==='https:'&&['profile.line-scdn.net','profile.line-apps.com'].includes(u.hostname)){el('avatar').hidden=false;el('avatar').src=u.href;}}catch{}
  }catch(e){report(e)}
 }
 for(const [id,title] of Object.entries(APPS)){const o=node('option',title);o.value=id;el('product').append(o);}
 el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});await reload();if(order.status==='PENDING')showPending(order,test);});
+el('refresh-orders').onclick=()=>run(reload);
 el('avatar').onerror=()=>{el('avatar').hidden=true};
 if (Object.hasOwn(ids,mode)){
  if(admin){document.querySelector('h1').textContent='หลังร้าน Kahub';document.title='หลังร้าน Kahub';}

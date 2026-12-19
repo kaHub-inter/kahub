@@ -67,6 +67,7 @@ body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
 <section class="card account-summary" aria-label="บัญชีและรายการซื้อ">
   <div class="profile" id="profile" hidden><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><strong id="name"></strong><span class="line-connected">เชื่อมต่อแล้ว</span></div>
   <p id="status" role="status" aria-live="polite">รายชื่อแอปจะแสดงตามบัญชี LINE ที่ซื้อ</p>
+  <button type="button" class="button secondary" id="refresh-orders" hidden>อัปเดตสถานะ</button>
   <button type="button" class="button" id="action" hidden>เข้าสู่ระบบด้วย LINE</button>
   <a class="button secondary" id="open-line" href="https://miniapp.line.me/2013113774-WinH0ikP/my-app/?kabiz=developing">เปิดเวอร์ชันทดสอบใน LINE</a>
 </section>
@@ -79,7 +80,7 @@ body.my-customer .mine{max-width:65rem;padding:1.9rem 1.5rem 2rem}
   <h2 id="ready-heading">พร้อมใช้งาน</h2>
   <ul class="purchase-list" id="ready-apps" aria-labelledby="ready-heading"></ul>
 </section>
-<details class="card" id="buy" hidden><summary>สั่งซื้อแอป</summary><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">สร้างออเดอร์ 9 บาท</button></div></details>
+<details class="card" id="buy" hidden><summary>สั่งซื้อแอป</summary><div class="buy-controls"><div class="buy-picker"><label for="product">เลือกแอป</label><select id="product"><option value="">เลือกแอป…</option></select></div><button id="order-button" type="button" class="button">ซื้อแอป · 19 บาท</button></div></details>
 <p class="mine-back"><a class="button secondary" data-store-link href="/">ดูแอปในร้าน</a></p>
 <p class="mine-help-link"><a class="tap-link" href="https://line.me/R/ti/p/@027xedej">มีรหัสเดิมหรือหาแอปไม่เจอ? ติดต่อร้าน</a></p>
 <noscript>เปิด JavaScript เพื่อเข้าสู่ระบบและดูรายการซื้อ</noscript>

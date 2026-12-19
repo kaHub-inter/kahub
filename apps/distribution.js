@@ -1,5 +1,13 @@
 import '../ui/local-app.js';
 
+if (new URLSearchParams(location.search).get('kabiz') === 'developing') {
+  for (const link of document.querySelectorAll('a[href*="checkout.html?"]')) {
+    const url = new URL(link.href);
+    url.searchParams.set('kabiz', 'developing');
+    link.href = url.href;
+  }
+}
+
 const display = matchMedia('(display-mode: standalone)');
 const controls = document.querySelector('[data-install-controls]');
 const button = controls?.querySelector('[data-install]');

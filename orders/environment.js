@@ -12,3 +12,11 @@ export function ordersConnection(env = process.env) {
     return env.KAHUB_TEST_DATABASE_URL;
   } catch { return null; }
 }
+
+// Only an explicitly identified Vercel preview may use a non-production origin.
+export function orderOrigin(env = process.env) {
+  if (env.KAHUB_ORDERS_MODE === 'developing' && env.VERCEL_ENV === 'preview' && /^[a-z0-9-]+\.vercel\.app$/.test(env.VERCEL_BRANCH_URL || '')) {
+    return 'https://' + env.VERCEL_BRANCH_URL;
+  }
+  return 'https://app.kahub.biz';
+}
