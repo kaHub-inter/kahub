@@ -30,15 +30,21 @@ function paymentStep(number,title,summary){
  const badge=node('span',number);badge.className='pay-step-no';badge.setAttribute('aria-hidden','true');
  const copy=node('div'), info=node('p',summary);info.className='pay-note';copy.append(node('h3',title),info);step.append(badge,copy);return step;
 }
-function showPending(order,test){
- if(order.payment==='stripe'){
-  const box=node('div');
-  box.append(node('h2','ชำระผ่าน Stripe'),node('p',order.title+' · '+order.amount+' บาท'),node('p',test?'ทดสอบผ่าน Stripe Test Mode':'เลือกวิธีชำระเงินที่ Stripe แล้วกลับมาดูแอปของคุณ'),btn('ไปที่ Stripe เพื่อชำระเงิน',()=>run(async()=>{
-   const {url}=await call('checkout',{id:order.id});
-   if(url){const target=new URL(url);if(target.origin!=='https://checkout.stripe.com')throw Error('unavailable');location.assign(target.href);}else{dialog.close();await reload();msg('กำลังตรวจสอบยอด กรุณากดอัปเดตสถานะอีกครั้ง');}
-  })));
-  showDialog(box);return;
+async function goToStripeCheckout(order){
+ msg('กำลังพาไปหน้าชำระเงิน Stripe…');
+ const {url}=await call('checkout',{id:order.id});
+ if(url){
+  const target=new URL(url);
+  if(target.origin!=='https://checkout.stripe.com')throw Error('unavailable');
+  location.assign(target.href);
+  return;
  }
+ if(dialog.open)dialog.close();
+ await reload();
+ msg('กำลังตรวจสอบยอด กรุณากดอัปเดตสถานะอีกครั้ง');
+}
+function showPending(order,test){
+ if(order.payment==='stripe'){goToStripeCheckout(order).catch(report);return;}
  const box=node('div');
  if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
  box.className='payment-flow';
@@ -94,7 +100,7 @@ async function reload(){
    current.setAttribute('aria-current', 'step');
    steps.append(node('li', '✓ สั่งซื้อ'), current, node('li', 'เปิดแอป'));
    card.classList.add('order-pending');
-   card.append(title, steps, btn('ดูวิธีชำระ', () => showPending(order, mode === 'developing')));
+   card.append(title, steps, btn(order.payment==='stripe'?'ชำระเงินผ่าน Stripe':'ดูวิธีชำระ', () => order.payment==='stripe' ? run(() => goToStripeCheckout(order)) : showPending(order, mode === 'developing')));
    pending.append(card);
   } else {
    card.classList.add('order-ready');
@@ -142,7 +148,7 @@ async function connect(){
  }catch(e){report(e)}
 }
 for(const [id,title] of Object.entries(APPS)){const o=node('option',title);o.value=id;el('product').append(o);}
-el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});await reload();if(order.status==='PENDING')showPending(order,test);});
+el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});if(order.status==='PENDING'&&order.payment==='stripe'){await goToStripeCheckout(order);return;}await reload();if(order.status==='PENDING')showPending(order,test);});
 el('refresh-orders').onclick=()=>run(reload);
 el('avatar').onerror=()=>{el('avatar').hidden=true};
 if (Object.hasOwn(ids,mode)){
