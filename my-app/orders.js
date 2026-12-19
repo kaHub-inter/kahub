@@ -53,14 +53,27 @@ function showPending(order,test){
  const amount=node('strong','9 บาท');amount.className='pay-amount';summary.append(node('h3',order.title),amount);
  const image=node('img');image.src='/payment/promptpay-9.png';image.alt='QR พร้อมเพย์ ยอด 9 บาท';image.width=272;image.height=272;image.className='pay-qr';
  const download=node('div');download.className='pay-download';
- const save=link('บันทึก QR','/payment/promptpay-9.png');save.download='Kahub-PromptPay-9.png';download.append(save);
+ const saveHint=node('p','ถ้าบันทึกไม่ขึ้น ให้กดค้างที่รูป QR หรือแคปหน้าจอ');saveHint.className='pay-note';
+ const save=btn('บันทึก QR',async()=>{
+  try{
+   const res=await fetch('/payment/promptpay-9.png');if(!res.ok)throw Error('unavailable');
+   const blob=await res.blob();
+   const file=new File([blob],'Kahub-PromptPay-9.png',{type:blob.type||'image/png'});
+   if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'QR พร้อมเพย์ Kahub 9 บาท'});return;}
+   const url=URL.createObjectURL(blob);
+   const a=node('a');a.href=url;a.download='Kahub-PromptPay-9.png';document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }catch(e){if(e?.name!=='AbortError')saveHint.textContent='กดค้างที่รูป QR ด้านบนเพื่อบันทึกรูป หรือแคปหน้าจอได้เลย';}
+ });
+ save.className='button secondary';
+ download.append(save);
  const fallback=node('details');fallback.className='pay-fallback';fallback.append(node('summary','ดูเลขออเดอร์ (ถ้าต้องใช้)'),node('p',order.id));
  const draft='แจ้งชำระเงิน KaHub\n'+order.title+' · 9 บาท\nเลขออเดอร์: '+order.id;
  const actions=node('div');actions.className='pay-actions';
  const slip=link('ส่งสลิปใน LINE','https://line.me/R/oaMessage/%40027xedej/?'+encodeURIComponent(draft));slip.className='button';
  const approvalNote=node('p','ตรวจยอดแล้ว เปิดแอปได้ที่ «แอปของฉัน»');approvalNote.className='pay-note';
  actions.append(slip,approvalNote);
- box.append(title,summary,paymentStep('1','สแกนหรือบันทึก QR','ตรวจชื่อผู้รับและยอดก่อนโอน'),image,download,paymentStep('2','ส่งสลิปใน LINE','ส่งข้อความที่เตรียมไว้ แล้วแนบรูปสลิป'),fallback,actions);showDialog(box);
+ box.append(title,summary,paymentStep('1','สแกนหรือบันทึก QR','ตรวจชื่อผู้รับและยอดก่อนโอน'),image,download,saveHint,paymentStep('2','ส่งสลิปใน LINE','ส่งข้อความที่เตรียมไว้ แล้วแนบรูปสลิป'),fallback,actions);showDialog(box);
 }
 async function open(order,code){const result=await call('open',{id:order.id,code});if(result.url==='/apps/'+order.app+'/')location.assign(result.url);}
 function showCode(order){
@@ -112,7 +125,7 @@ async function reload(){
  el('ready-group').hidden = !ready.childElementCount;
  msg(orders.length?(admin?'รายการออเดอร์ล่าสุด':'รายการของบัญชี LINE นี้'):(admin?'ยังไม่มีออเดอร์':'ยังไม่มีแอปที่ซื้อในบัญชีนี้'));
  el('refresh-orders').hidden=false;
- if(!admin)el('buy').hidden=false;
+ if(!admin){el('buy').hidden=false;if(!orders.length)el('buy').open=true;}
  return orders;
 }
 async function pollPaymentReturn(initialOrders){
