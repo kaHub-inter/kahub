@@ -19,7 +19,8 @@ function showDialog(...nodes){
 async function call(op,data={}){
  const token=liff?.getIDToken();if(!token)throw Error('login_required');
  const r=await fetch('/api/mini-orders',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({mode,op,...data})});
- const out=await r.json();if(!r.ok)throw Error(out.error||'unavailable');return out;
+ let out={};try{out=await r.json();}catch{}
+ if(!r.ok)throw Error(out.error||'unavailable');return out;
 }
 const messages={not_ready:'ระบบออเดอร์ใหม่ยังไม่เปิดใช้ รหัสเดิมยังใช้จากหน้าร้านได้',owner_only:'หน้านี้สำหรับเจ้าของร้านเท่านั้น',login_required:'กรุณาเปิดผ่าน LINE และอนุญาตให้ยืนยันบัญชี',bank_reference_already_used:'เลขอ้างอิงนี้ถูกใช้ไปแล้ว กรุณาตรวจสลิป',check_reference_and_amount:'ตรวจยอด 9 บาท และกรอกเลขอ้างอิงให้ถูกต้อง',invalid_code:'รหัสไม่ถูกต้อง กรุณาตรวจอีกครั้ง',not_pending:'ออเดอร์นี้ไม่ได้อยู่ในสถานะรอตรวจยอด',not_found:'ไม่พบออเดอร์นี้ในบัญชีของคุณ'};
 const report=e=>msg(messages[e.message]||'ยังเชื่อมต่อระบบออเดอร์ไม่ได้ กรุณาลองอีกครั้ง');
@@ -30,6 +31,14 @@ function paymentStep(number,title,summary){
  const copy=node('div'), info=node('p',summary);info.className='pay-note';copy.append(node('h3',title),info);step.append(badge,copy);return step;
 }
 function showPending(order,test){
+ if(order.payment==='stripe'){
+  const box=node('div');
+  box.append(node('h2','ชำระผ่าน Stripe'),node('p',order.title+' · '+order.amount+' บาท'),node('p',test?'ทดสอบผ่าน Stripe Test Mode':'เลือกวิธีชำระเงินที่ Stripe แล้วกลับมาดูแอปของคุณ'),btn('ไปที่ Stripe เพื่อชำระเงิน',()=>run(async()=>{
+   const {url}=await call('checkout',{id:order.id});
+   if(url){const target=new URL(url);if(target.origin!=='https://checkout.stripe.com')throw Error('unavailable');location.assign(target.href);}else{dialog.close();await reload();msg('กำลังตรวจสอบยอด กรุณากดอัปเดตสถานะอีกครั้ง');}
+  })));
+  showDialog(box);return;
+ }
  const box=node('div');
  if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
  box.className='payment-flow';
@@ -72,12 +81,13 @@ async function reload(){
   const heading = node('h3', order.title);
   if (admin) {
    card.append(heading, node('p', order.id + ' · ' + (order.status === 'PENDING' ? 'รอตรวจยอด' : 'ตรวจยอดแล้ว')));
-   if (order.status === 'PENDING') card.append(btn('ตรวจยอด', () => approval(order)));
+   if (order.status === 'PENDING' && order.payment==='manual') card.append(btn('ตรวจยอด', () => approval(order)));
+   if (order.payment==='stripe') card.append(node('p','Stripe · '+order.amount+' บาท'));
    pending.append(card);
   } else if (order.status === 'PENDING') {
    const title = node('div');
    title.className = 'order-title';
-   title.append(heading, node('strong', '฿9'));
+   title.append(heading, node('strong', '฿'+order.amount));
    const steps = node('ol');
    steps.className = 'order-steps';
    const current = node('li', 'รอตรวจยอด');
@@ -88,14 +98,30 @@ async function reload(){
    pending.append(card);
   } else {
    card.classList.add('order-ready');
-   card.append(heading, btn('เปิดแอป ›', () => order.opened ? run(() => open(order)) : showCode(order)));
+   card.append(heading, btn('เปิดแอป ›', () => (order.opened||order.payment==='stripe') ? run(() => open(order)) : showCode(order)));
    ready.append(card);
   }
  }
  el('pending-group').hidden = !pending.childElementCount;
  el('ready-group').hidden = !ready.childElementCount;
  msg(orders.length?(admin?'รายการออเดอร์ล่าสุด':'รายการของบัญชี LINE นี้'):(admin?'ยังไม่มีออเดอร์':'ยังไม่มีแอปที่ซื้อในบัญชีนี้'));
+ el('refresh-orders').hidden=false;
  if(!admin)el('buy').hidden=false;
+ return orders;
+}
+async function pollPaymentReturn(initialOrders){
+ const hasPendingStripe=list=>Array.isArray(list)&&list.some(o=>o.status==='PENDING'&&o.payment==='stripe');
+ if(!hasPendingStripe(initialOrders))return;
+ msg('กำลังตรวจสอบการชำระเงินกับ Stripe…');
+ const delays=[1500,2000,2500,3000,4000,5000,6000];
+ for(const wait of delays){
+  await new Promise(resolve=>setTimeout(resolve,wait));
+  try{
+   const latest=await reload();
+   if(!hasPendingStripe(latest)){msg('ชำระเงินเรียบร้อยแล้ว เปิดใช้งานแอปได้เลย');return;}
+  }catch{}
+ }
+ msg('ยังรอการยืนยันยอดจากธนาคาร กรุณารอสักครู่แล้วกด «อัปเดตสถานะ»');
 }
 async function connect(){
  try{
@@ -108,12 +134,16 @@ async function connect(){
    return;
   }
   if(liff.isInClient())el('open-line').hidden=true;
-  await reload();
+  const initialOrders=await reload();
+  if(!admin && query.get('payment')==='return')await pollPaymentReturn(initialOrders);
+  const app=query.get('app');
+  if(!admin && Object.hasOwn(APPS,app)){el('buy').open=true;el('product').value=app;}
   try{if(!liff.isInClient())return;const p=await liff.getProfile();el('name').textContent=p.displayName||'บัญชี LINE';el('profile').hidden=false;const u=p.pictureUrl?new URL(p.pictureUrl):null;if(u?.protocol==='https:'&&['profile.line-scdn.net','profile.line-apps.com'].includes(u.hostname)){el('avatar').hidden=false;el('avatar').src=u.href;}}catch{}
  }catch(e){report(e)}
 }
 for(const [id,title] of Object.entries(APPS)){const o=node('option',title);o.value=id;el('product').append(o);}
 el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});await reload();if(order.status==='PENDING')showPending(order,test);});
+el('refresh-orders').onclick=()=>run(reload);
 el('avatar').onerror=()=>{el('avatar').hidden=true};
 if (Object.hasOwn(ids,mode)){
  if(admin){document.querySelector('h1').textContent='หลังร้าน Kahub';document.title='หลังร้าน Kahub';}

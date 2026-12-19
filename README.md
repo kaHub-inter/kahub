@@ -1,29 +1,40 @@
 # Kahub.biz
 
-หน้าร้าน PWA สำหรับเว็บแอปและสินค้าดิจิทัลของ Kaka Digital เปิดดูสินค้า ทดลองบทฝึก ค้นหา กรอง และรวมยอดตะกร้าได้ ตะกร้าเก็บไว้บนเบราว์เซอร์ที่ใช้งาน
+หน้าร้าน PWA และ LINE Mini App (`app.kahub.biz`) สำหรับเว็บแอปและสินค้าดิจิทัลของ Kaka Digital รองรับการค้นหา กรองราคา/หมวดหมู่ เข้าสู่ระบบด้วย LINE LIFF ชำระเงินผ่าน **Stripe PromptPay (19 บาท)** และจัดการสิทธิ์การเปิดใช้งานแอปผ่าน **Neon Postgres + Vercel Serverless APIs**
 
-## เปิดในเครื่อง
+## เปิดและทดสอบในเครื่อง
 
-ใช้ Python 3 จากโฟลเดอร์โปรเจกต์
+เปิดหน้าร้านแบบ static ด้วย Python 3:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-เปิด http://127.0.0.1:8000 ใน Chrome สามารถใช้ HTTPS สำหรับติดตั้ง PWA บนมือถือ หลังเปิดออนไลน์และโหลดแคชสำเร็จ หน้าร้านจะเปิดได้แม้ไม่มีอินเทอร์เน็ต ลิงก์ LINE ต้องใช้อินเทอร์เน็ต
+เปิด `http://127.0.0.1:8000` ใน Chrome
 
-## สินค้า
+รันชุดทดสอบอัตโนมัติของระบบออเดอร์, Stripe webhook, Signature verification, Account isolation และ Access gate:
 
-แก้รายการใน `store.js` โดยใช้สถานะ `sample` สำหรับตัวอย่าง และ `ready` เมื่อยืนยันความพร้อมขายแล้ว ทั้งสองรายการเริ่มต้นเป็นตัวอย่าง ราคาแสดงเพื่อทดสอบตะกร้า ร้านนี้ยังไม่มีระบบรับชำระเงิน ระบบส่งมอบไฟล์ หรือบันทึกคำสั่งซื้อ
+```sh
+npm run test:mini-orders
+```
 
-## หน้าร้าน GitHub
+## สถาปัตยกรรม Production
 
-หน้าตาม่วงอ่อนใช้โค้ดของ GitHub เดิม ลิงก์แอปประจำวันทั้ง 5 ตัวยังคงเดิม และไม่ได้ย้ายระบบพร้อมเพย์หรือข้อมูลจาก Kahub Lab มาที่นี่ ร้านยังไม่รับชำระเงิน
+- **Frontend / PWA**: `index.html`, `store.js`, `sw.js`, `manifest.webmanifest`, `ui/*`
+- **LINE Mini App / My App**: `my-app/index.html`, `my-app/orders.js` (LIFF channels แยก `developing` และ `published`)
+- **Backend APIs (Vercel)**:
+  - `api/mini-orders.js` → จัดการออเดอร์, สร้าง Stripe Checkout Session, อนุมัติ legacy manual orders และออก cookie สิทธิ์เปิดแอป (10 นาทีต่อการเปิด)
+  - `api/stripe-webhook.js` → รับ webhook จาก Stripe (`checkout.session.completed`, `checkout.session.async_payment_succeeded`) พร้อมตรวจ HMAC signature และอัปเดตฐานข้อมูลแบบ idempotent
+  - `middleware.js` + `payment/gate.js` → ป้องกันเส้นทาง `/apps/:path*`
+- **Database**: Neon Postgres (`orders/schema.sql`), โหมด `developing` และ `published` แยกฐานข้อมูลกันผ่าน `orders/environment.js`
 
-เพิ่มแอปโดยเปิด **[หน้าร่างลิงก์แอป](https://app.kahub.biz/manage.html)** แล้วกรอกชื่อกับ URL ที่ขึ้นต้นด้วย `https://` ร่างจะอยู่ในเบราว์เซอร์นั้นเท่านั้น เมื่อตรวจลิงก์แล้วให้นำรายการที่คัดลอกไปอัปเดต `apps/catalog.json` ใน GitHub เพื่อให้ทุกคนเห็นหลังเผยแพร่
+รายละเอียดการตั้งค่า Environment Variables, Stripe Payment Method Configuration, Webhook และเช็กลิสต์ก่อนเปิดใช้งานจริง ดูที่ [`orders/README.md`](./orders/README.md)
+
+## การจัดการรายการแอป
+
+- แก้รายการสินค้าหลักใน `store.js` และรายชื่อแอปที่รองรับการชำระเงินใน `payment/apps.js`
+- เพิ่มลิงก์แอปภายนอกโดยเปิด `https://app.kahub.biz/manage.html` แล้วนำ JSON ที่คัดลอกไปอัปเดตใน `apps/catalog.json`
 
 ## โครงสร้าง UI
 
-`store.css` โหลด `ui/tokens.css` (สีและระยะ), `ui/atoms.css` (ปุ่ม/ฟอร์ม/สถานะ), `ui/molecules.css` (การ์ด/ไดอะล็อก) และ `ui/layouts.css` (โครงหน้า) ตามลำดับ ทุกแอปใช้ฐานร่วมกัน
-
-หน้าแรกใช้ค้นหาแอปและกรองตามราคา เมนูแอปที่ `#free` รวมแอปที่ขาย พรีวิว TaxTidy และลิงก์แอปภายนอก พร้อมค้นหาและกรองตามหมวดหมู่ ลิงก์เดิม `#catalog` เปิดหน้ารวมเดียวกัน
+`store.css` โหลด `ui/tokens.css`, `ui/atoms.css`, `ui/molecules.css` และ `ui/layouts.css` ตามลำดับ และใช้ `ui/navigation.css` + `ui/nav.js` สำหรับแถบนำทางล่างบนมือถือ (`KAHUB`, `My App`, และปุ่ม `LINE` สีเขียว `#06C755`)

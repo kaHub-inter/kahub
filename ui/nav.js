@@ -15,7 +15,7 @@ if (dock) {
   const tabs = [
     {id:'home', label:'KAHUB', description:'เลือกดูและซื้อแอป', href:isStore ? '#' : store.href, icon:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>'},
     {id:'mine', label:'My App', description:'แอปของฉัน', href:myApps.href, icon:'<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/><path d="m15.7 17.3 1.3 1.3 2.4-2.4"/>'},
-    {id:'contact', label:'Call', description:'โทรคุยกับร้าน', href:'https://line.me/R/ti/p/@027xedej', icon:'<path d="M6.5 3.5 4 5.6c-1.3 1.2.1 5.5 4.5 9.9s8.7 5.8 9.9 4.5l2.1-2.5a1 1 0 0 0-.1-1.4l-3.6-2.8a1 1 0 0 0-1.3.1l-1.7 1.7a13 13 0 0 1-5-5l1.7-1.7a1 1 0 0 0 .1-1.3L7.9 3.6a1 1 0 0 0-1.4-.1Z"/>'},
+    {id:'contact', label:'LINE', description:'ติดต่อร้านทาง LINE', href:'https://line.me/R/ti/p/@027xedej', icon:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'},
   ];
   for (const tab of tabs) {
     const link = document.createElement('a');

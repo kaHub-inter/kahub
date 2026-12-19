@@ -8,13 +8,13 @@ const products = [
   {
     id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและงาน',
     artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
-    price:9,
+    price:19,
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
   },
   {
     id:'live-script',name:'ไลฟ์คล่อง 7 วัน',category:'ขายออนไลน์',
     artwork:'./artwork/live.webp',href:'./apps/live/preview.html',
-    price:9,
+    price:19,
     summary:'เตรียมสคริปต์เปิดไลฟ์ ตอบคอมเมนต์ และปิดการขายด้วยคำพูดของร้านคุณ',
   },
 ];
@@ -101,11 +101,18 @@ if ('serviceWorker' in navigator) {
 const search = select('global-query');
 let links = [];
 let currentView;
+const checkoutMode = new URLSearchParams(location.search).get('kabiz');
+function purchaseLink(href) {
+  const url = new URL(href, location.href);
+  if (checkoutMode === 'developing' && url.origin === location.origin) url.searchParams.set('kabiz', checkoutMode);
+  return url.href;
+}
 function normalize(value) { return String(value).normalize('NFKC').trim().toLocaleLowerCase('th'); }
 const builtInLinks = [...document.querySelectorAll('[data-app-search]')];
+for (const link of builtInLinks) link.href = purchaseLink(link.href);
 function appTile(item) {
   const link = element('a', '', 'app-tile');
-  link.href = item.href;
+  link.href = purchaseLink(item.href);
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   const icon = element('span', item.external ? '↗' : '', 'app-icon');
@@ -150,7 +157,7 @@ const builtIn = builtInLinks.map(link => ({
   keywords: link.dataset.appSearch,
   category: link.dataset.category,
   href: link.href,
-  price: 9,
+  price: 19,
   icon: link.querySelector('.app-icon'),
   tile: link,
 }));
@@ -231,7 +238,7 @@ function storeIcon(item) {
 function storeCard(item) {
   const featured = item.id === 'money';
   const link = element('a', '', featured ? 'store-card store-card-featured' : 'store-card store-card-compact');
-  link.href = item.href;
+  link.href = purchaseLink(item.href);
   if (item.external) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
