@@ -37,5 +37,36 @@ assert.equal(await routePayment(new Request('https://app.kahub.biz/apps/money/',
 assert.equal((await routePayment(new Request('https://app.kahub.biz/apps/health/',{headers:{cookie}}))).status,302);
 assert.equal((await routePayment(new Request('https://app.kahub.biz/apps/money/',{headers:{cookie:cookie.slice(0,-1)}}))).status,302);
 assert.equal((await req('A','list',{},orderHandler({env:{},sql}))).status,503);
+// New flow is opt-in; existing checkout and approved orders remain valid.
+env.KAHUB_SLIP_UPLOAD_ENABLED='true';
+const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aT1sAAAAASUVORK5CYII=';
+const one=(await req('A','create',{app:'health'})).order;
+const two=(await req('B','create',{app:'health'})).order;
+assert.equal((await req('B','upload-slip',{id:one.id,image})).status,404);
+assert.equal((await req('A','upload-slip',{id:one.id,image:'data:image/svg+xml;base64,AAAA'})).status,400);
+assert.equal((await req('A','open',{id:one.id})).status,404);
+assert.equal((await req('O','approve',{id:one.id,amount:9,confirmed:true,slipHash:'a'.repeat(64)})).status,409);
+assert.equal((await req('A','upload-slip',{id:one.id,image})).status,200);
+assert.equal((await req('B','upload-slip',{id:two.id,image})).status,200);
+assert.equal((await req('A','admin-slip',{id:one.id})).status,403);
+assert.equal((await req('A','list')).orders.find(o=>o.id===one.id).hasSlip,true);
+const proof=await req('O','admin-slip',{id:one.id});
+assert.equal(proof.image,image);
+assert.equal((await pg.query('SELECT slip_cipher FROM kahub_mini_orders WHERE id=$1',[one.id])).rows[0].slip_cipher.includes(image),false);
+assert.equal((await req('A','approve',{id:one.id,amount:9,confirmed:true,slipHash:proof.hash})).status,403);
+assert.equal((await req('O','approve',{id:one.id,amount:8,confirmed:true,slipHash:proof.hash})).status,400);
+assert.equal((await req('O','approve',{id:one.id,amount:9,confirmed:true,slipHash:'b'.repeat(64)})).status,409);
+assert.equal((await req('O','approve',{id:one.id,amount:9,confirmed:true,slipHash:proof.hash})).status,200);
+assert.equal((await req('O','admin-slip',{id:one.id})).status,404);
+assert.equal((await pg.query('SELECT slip_cipher FROM kahub_mini_orders WHERE id=$1',[one.id])).rows[0].slip_cipher,null);
+assert.equal((await req('O','approve',{id:two.id,amount:9,confirmed:true,slipHash:proof.hash})).status,409);
+assert.equal((await req('B','open',{id:one.id})).status,404);
+assert.equal((await req('A','open',{id:one.id})).url,'/apps/health/');
+assert.equal((await req('A','upload-slip',{id:one.id,image})).status,404);
+await pg.query("UPDATE kahub_mini_orders SET slip_received_at=now()-interval '8 days' WHERE id=$1",[two.id]);
+assert.equal((await req('O','admin-slip',{id:two.id})).status,404);
+await req('O','admin-list');
+assert.equal((await pg.query('SELECT slip_cipher FROM kahub_mini_orders WHERE id=$1',[two.id])).rows[0].slip_cipher,null);
 await pg.close();
-console.log('Database, manual approval, duplicate bank reference, LINE isolation, code, and one-app gate: passed.');
+console.log('Database, manual approval, duplicate bank reference, LINE isolation, code, and one-app gate, encrypted slip, duplicate-image rejection, expiration and code-free opening: passed.');
+
