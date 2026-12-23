@@ -162,6 +162,7 @@ const appSearch = select('query');
 const appSearchForm = select('app-search');
 const appSearchToggle = select('app-search-toggle');
 const appCategories = select('app-categories');
+let databaseProducts = [];
 const listedApps = [...builtIn, ...products].sort((a, b) => Number(Boolean(a.comingSoon)) - Number(Boolean(b.comingSoon)));
 let selectedCategory = '';
 
@@ -182,7 +183,7 @@ function appMatches(item, query) {
 
 function renderAppList() {
   const query = normalize(appSearch.value);
-  const results = [...listedApps, ...links].filter(item =>
+  const results = [...listedApps, ...links, ...databaseProducts].filter(item =>
     (!selectedCategory || item.category === selectedCategory) && appMatches(item, query)
   );
   select('free-apps').replaceChildren(...results.map(item => item.tile ?? appTile(item)));
@@ -253,7 +254,7 @@ function storeCard(item) {
 
 function renderGlobal() {
   const query = normalize(search.value);
-  const results = [...homeBuiltIn, ...products, ...links].filter(item => {
+  const results = [...homeBuiltIn, ...products, ...links, ...databaseProducts].filter(item => {
     const price = item.external ? 'external' : String(item.price);
     return (!filter || filter === price) && appMatches(item, query);
   });
@@ -323,3 +324,28 @@ openView();
 renderAppList();
 renderGlobal();
 void loadLinks();
+
+
+// Additive preview catalog; legacy paid items and checkout remain unchanged.
+async function loadDatabaseCatalog(){
+ try{
+  const mode=new URLSearchParams(location.search).get('kabiz')==='developing'?'developing':'published';
+  const r=await fetch('/api/catalog?mode='+mode,{cache:'no-store'});if(!r.ok)return;
+  const data=await r.json();if(!Array.isArray(data.products))return;
+  const safe=raw=>{try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
+  databaseProducts=data.products.flatMap(p=>{
+   const href=safe(p.previewUrl);if(!href||typeof p.title!=='string'||!Number.isInteger(p.priceSat)||!/^cat-[a-f0-9]{24}$/.test(p.id))return [];
+   return [{id:p.id,name:p.title,category:p.category,summary:p.summary,href,artwork:safe(p.artworkUrl),price:p.priceSat/100,comingSoon:true}];
+  });
+  const categories=new Set([...appCategories.querySelectorAll('[data-category]')].map(x=>x.dataset.category));
+  for(const p of databaseProducts)if(!categories.has(p.category)){addCategory(p.category);categories.add(p.category)}
+  for(const p of databaseProducts){
+   const price=String(p.price);
+   if(![...storeFilters.querySelectorAll('[data-filter]')].some(x=>x.dataset.filter===price)){
+    const b=element('button','฿'+price,'secondary');b.type='button';b.dataset.filter=price;b.setAttribute('aria-pressed','false');storeFilters.append(b);
+   }
+  }
+  renderAppList();renderGlobal();
+ }catch{/* Unavailable database must not break the current storefront. */}
+}
+void loadDatabaseCatalog();
