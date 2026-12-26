@@ -5,12 +5,30 @@ const status=$('status'),editor=$('editor'),form=$('form');let liff,editing=null
 const labels={DRAFT:'ฉบับร่าง',PREVIEW:'แสดงตัวอย่าง',HIDDEN:'ซ่อน'};
 const errors={not_ready:'ระบบยังไม่เปิดใช้งาน',owner_only:'เฉพาะเจ้าของร้านเท่านั้น',login_required:'กรุณาเข้าสู่ระบบ LINE',invalid_product:'ตรวจสอบข้อมูลและลิงก์ HTTPS',changed:'ข้อมูลถูกแก้ไขแล้ว กรุณาโหลดรายการใหม่',unavailable:'เชื่อมต่อฐานข้อมูลไม่สำเร็จ'};
 const element=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
-async function call(op,data={}){
+async function call(op,data={},endpoint='/api/catalog'){
  const token=liff?.getIDToken();if(!token)throw Error('login_required');
- const r=await fetch('/api/catalog',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({mode,op,...data})});
+ const r=await fetch(endpoint,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({mode,op,...data})});
  const out=await r.json();if(!r.ok)throw Error(out.error||'unavailable');return out;
 }
 const readable=e=>errors[e.message]||'เกิดข้อผิดพลาด กรุณาลองใหม่';
+async function reloadOrders(){
+ const list=$('order-list'), stat=$('order-status');
+ $('reload-orders').disabled=true;
+ try{
+  const {orders}=await call('admin-list',{},'/api/mini-orders');
+  if(!Array.isArray(orders))throw Error('unavailable');
+  list.replaceChildren();
+  for(const o of orders){
+   const row=element('li'), label=element('div');
+   label.append(element('strong',o.title||o.app),element('small',o.id));
+   const status=o.status==='APPROVED'?'ซื้อแล้ว':o.status==='PENDING'?'รอชำระเงิน':o.status==='PAID'?'ชำระแล้ว':o.status==='FAILED'?'ชำระไม่สำเร็จ':o.status==='CANCELLED'?'ยกเลิก':'ตรวจสอบสถานะ';
+   row.append(label,element('span',status),element('strong',Number.isFinite(o.amount)?'฿'+o.amount:'—'));
+   list.append(row);
+  }
+  stat.textContent=orders.length?'ออเดอร์ล่าสุด '+orders.length+' รายการ':'ยังไม่มีออเดอร์';
+ }catch(e){list.replaceChildren();stat.textContent=readable(e)}
+ finally{$('reload-orders').disabled=false}
+}
 function open(p){
  editing=p;form.reset();$('error').textContent='';$('form-title').textContent=p?'แก้ไขแอป':'เพิ่มแอป';
  if(p)for(const k of ['title','category','summary','previewUrl','artworkUrl','version','status'])form.elements[k].value=p[k];
@@ -27,7 +45,9 @@ async function reload(){
   const b=element('button','แก้ไข');b.type='button';b.className='secondary';b.onclick=()=>open(p);card.append(pic,copy,b);list.append(card);
  }
  $('workspace').hidden=false;status.textContent=mode==='developing'?'บัญชีเจ้าของร้าน · โหมดทดสอบ':'บัญชีเจ้าของร้าน';
+ void reloadOrders();
 }
+$('reload-orders').onclick=()=>void reloadOrders();
 $('new').onclick=()=>open(null);$('close').onclick=()=>editor.close();
 $('orders').href='/my-app/?kabiz='+mode+'&view=owner';
 form.onsubmit=async e=>{
