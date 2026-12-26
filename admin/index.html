@@ -1,0 +1,17 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>KaHub Admin</title><link rel="stylesheet" href="./admin.css"><script type="module" src="./admin.js"></script></head>
+<body><header><a href="/">KaHub<span>.biz</span></a><span>หลังร้าน</span></header><main>
+<div class="top"><div><h1>จัดการแอป</h1><p id="status" role="status">กำลังตรวจสอบบัญชี LINE…</p></div><button id="login" hidden>เข้าสู่ระบบ LINE</button></div>
+<div id="workspace" hidden><section class="stats"><div><small>ทั้งหมด</small><strong id="count">0</strong></div><div><small>ฉบับร่าง</small><strong id="drafts">0</strong></div><div><small>แสดงในร้าน</small><strong id="previews">0</strong></div></section>
+<div class="toolbar"><h2>รายการแอปใหม่</h2><button id="new">＋ เพิ่มแอป</button></div><p class="note">เผยแพร่ได้เฉพาะหน้าทดลองใช้ ยังไม่เปิดรับเงินสำหรับสินค้าใหม่</p>
+<section id="list" aria-label="รายการแอป"></section><section class="orders" aria-labelledby="orders-title"><div class="toolbar"><h2 id="orders-title">ออเดอร์ล่าสุด</h2><button id="reload-orders" type="button" class="secondary">รีเฟรช</button></div><p id="order-status" role="status">กำลังโหลดออเดอร์…</p><ul id="order-list" aria-label="รายการออเดอร์"></ul><a class="text-link" id="orders" href="/my-app/?kabiz=published&view=owner">จัดการออเดอร์เดิม →</a></section></div>
+<dialog id="editor"><form id="form"><div class="toolbar"><h2 id="form-title">เพิ่มแอป</h2><button id="close" type="button" class="secondary" aria-label="ปิด">×</button></div>
+<label>ชื่อแอป<input name="title" required maxlength="100"></label>
+<label>หมวดหมู่<select name="category"><option>ธุรกิจและการทำงาน</option><option>เงินและเอกสาร</option><option>สุขภาพ</option><option>ชีวิตประจำวัน</option><option>พัฒนาตนเอง</option><option>การศึกษา</option><option>สร้างสรรค์</option><option>ขายออนไลน์</option></select></label>
+<label>รายละเอียด<textarea name="summary" maxlength="500" rows="3"></textarea></label>
+<label>ราคาเป้าหมาย (บาท)<input name="price" type="number" min="0" max="100000" step="0.01" required value="199"></label>
+<label>ลิงก์ทดลองใช้ (HTTPS)<input name="previewUrl" type="url" required placeholder="https://…"></label>
+<label>ลิงก์รูปไอคอน (ไม่บังคับ)<input name="artworkUrl" type="url" placeholder="https://…"></label>
+<label>เวอร์ชัน<input name="version" maxlength="32" required value="1.0"></label>
+<label>สถานะ<select name="status"><option value="DRAFT">ฉบับร่าง</option><option value="PREVIEW">แสดงตัวอย่างในร้าน · ยังไม่เปิดขาย</option><option value="HIDDEN">ซ่อนจากร้าน</option></select></label>
+<p id="error" role="alert"></p><button id="save" type="submit">บันทึก</button></form></dialog>
+</main></body></html>
