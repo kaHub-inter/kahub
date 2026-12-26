@@ -1,5 +1,6 @@
 // In LINE test mode, fail closed unless a separate, explicitly named database is configured.
 export function ordersConnection(env = process.env) {
+  if (env.KAHUB_BEAM_PRODUCTION === 'true' && (env.VERCEL_ENV !== 'production' || env.KAHUB_ORDERS_MODE !== 'published' || env.KAHUB_BEAM_PLAYGROUND === 'true')) return null;
   if (env.VERCEL_ENV === 'preview' && env.KAHUB_ORDERS_MODE !== 'developing') return null;
   if (env.KAHUB_BEAM_PLAYGROUND === 'true' && (env.VERCEL_ENV === 'production' || env.KAHUB_ORDERS_MODE !== 'developing')) return null;
   if (env.KAHUB_ORDERS_MODE === 'published') return env.DATABASE_URL || null;

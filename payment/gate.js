@@ -33,7 +33,20 @@ async function verifyLineGrant(value,id,secret=process.env.KAHUB_ORDERS_SECRET){
     return await crypto.subtle.verify('HMAC',key,sig,enc.encode('grant:v2:'+id+':'+m[1]));
   }catch{return false;}
 }
-export async function routePayment(request){
+export async function verifyBeamGrant(value,id,{env=process.env,lookupBeam}={}){
+ const m=/^(KH-[A-F0-9]{20})\.(playground|production)\.(\d{10})\.([a-f0-9]{64})$/.exec(value||'');
+ const secret=env.KAHUB_ORDERS_SECRET, now=Math.floor(Date.now()/1000);
+ if(!m||!secret||secret.length<48||typeof lookupBeam!=='function'||Number(m[3])<=now||Number(m[3])>now+605)return false;
+ const mode=m[2]==='production'?'published':'developing';
+ if(env.KAHUB_ORDERS_MODE!==mode||(m[2]==='production'&&env.VERCEL_ENV!=='production')||(m[2]==='playground'&&env.VERCEL_ENV==='production'))return false;
+ try{
+  const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  const sig=Uint8Array.from(m[4].match(/../g),v=>parseInt(v,16));
+  if(!await crypto.subtle.verify('HMAC',key,sig,enc.encode('grant:v3:'+id+':'+m[1]+':'+m[2]+':'+m[3])))return false;
+  return (await lookupBeam(m[1],id,m[2]))===true;
+ }catch{return false;}
+}
+export async function routePayment(request,options={}){
   const url=new URL(request.url);
   let path;
   try{path=decodeURIComponent(url.pathname).replace(/\/{2,}/g,'/').toLowerCase();}catch{return error('ลิงก์ไม่ถูกต้อง',400);}
@@ -64,6 +77,6 @@ export async function routePayment(request){
   if(!id)return null;
   if(request.method!=='GET'&&request.method!=='HEAD')return error('ไม่รองรับคำขอ',405);
   const cookie=request.headers.get('cookie');
-  if(!await verifyCode(cookieFrom(cookie,cookieName(id)),id) && !await verifyLineGrant(cookieFrom(cookie,'kahub_line_v2_'+id),id))return redirect('/apps/checkout.html?app='+id,302);
+  if(!await verifyCode(cookieFrom(cookie,cookieName(id)),id) && !await verifyLineGrant(cookieFrom(cookie,'kahub_line_v2_'+id),id) && !await verifyBeamGrant(cookieFrom(cookie,'kahub_beam_v3_'+id),id,options))return redirect('/apps/checkout.html?app='+id,302);
   return 'pass-paid';
 }

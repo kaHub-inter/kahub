@@ -31,7 +31,8 @@ function paymentStep(number,title,summary){
 }
 function showPending(order,test){
  const box=node('div');
- if(test&&beam){box.append(node('h2',order.title),node('p','Beam Playground · ทดสอบ 9 บาท ไม่ใช้เงินจริง'),btn('ชำระทดสอบผ่าน Beam',()=>run(async()=>{const result=await call('beam-pay',{id:order.id});if(result.state==='ACTIVE'){location.assign(result.url);return;} dialog.close();await reload();if(result.state==='CLOSED')msg('ลิงก์หมดอายุ กรุณาติดต่อร้านเพื่อเริ่มออเดอร์ทดสอบใหม่');})));showDialog(box);return;}
+ if(order.provider==='beam'){if(!beam){box.append(node('h2',order.title),node('p','ระบบชำระเงินยังไม่พร้อม กรุณารอหรือติดต่อร้าน'));showDialog(box);return;}box.append(node('h2',order.title),node('p',test?'Beam Playground · ทดสอบ 9 บาท ไม่ใช้เงินจริง':'ยอด '+order.amount+' บาท · จ่ายครั้งเดียว'),btn(test?'ชำระทดสอบผ่าน Beam':'ชำระเงินผ่าน Beam',()=>run(async()=>{const result=await call('beam-pay',{id:order.id});if(result.state==='ACTIVE'){location.assign(result.url);return;} dialog.close();await reload();if(result.state==='CLOSED')msg('ลิงก์หมดอายุ กรุณาติดต่อร้านเพื่อตรวจสอบก่อนสั่งใหม่');if(result.state==='REFUNDED')msg('ออเดอร์นี้คืนเงินแล้ว');})));showDialog(box);return;}
+ if(beam){box.append(node('h2',order.title),node('p','ออเดอร์เดิม กรุณาติดต่อร้านเพื่อตรวจยอดก่อนชำระเพิ่มเติม'));showDialog(box);return;}
  if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
  box.className='payment-flow';
  const title=node('h2','ชำระด้วยพร้อมเพย์');title.id='pay-title';title.className='pay-title';
@@ -63,8 +64,9 @@ function approval(order){
 }
 async function reload(){
  let result=await call(admin?'admin-list':'list');beam=Boolean(result.beam);
- if(beam&&!admin){for(const o of result.orders.filter(x=>x.status==='PENDING').slice(0,8)){try{await call('beam-check',{id:o.id});}catch{}} result=await call('list');}
+ if(beam&&!admin){for(const o of result.orders.filter(x=>x.status==='PENDING'&&x.provider==='beam').slice(0,3)){try{await call('beam-check',{id:o.id});}catch{}} result=await call('list');}
  const {orders}=result;
+ if(beam&&mode==='published'){for(const option of el('product').options)if(option.value&&option.value!=='money')option.disabled=true;}
  const pending = el('purchases');
  const ready = el('ready-apps');
  pending.replaceChildren();
@@ -74,13 +76,14 @@ async function reload(){
   card.className = 'card order-card';
   const heading = node('h3', order.title);
   if (admin) {
-   card.append(heading, node('p', order.id + ' · ' + (order.status === 'PENDING' ? 'รอตรวจยอด' : 'ตรวจยอดแล้ว')));
-   if (order.status === 'PENDING'&&!beam) card.append(btn('ตรวจยอด', () => approval(order)));
+   card.append(heading, node('p', order.id + ' · ' + (order.status === 'REFUNDED'?'คืนเงินแล้ว':order.status === 'PENDING' ? 'รอตรวจยอด' : 'ตรวจยอดแล้ว')));
+   if (order.status === 'PENDING'&&order.provider==='legacy') card.append(btn('ตรวจยอด', () => approval(order)));
    pending.append(card);
+  } else if(order.status==='REFUNDED'){card.append(heading,node('p','คืนเงินแล้ว · ไม่สามารถเปิดแอปได้'));pending.append(card);
   } else if (order.status === 'PENDING') {
    const title = node('div');
    title.className = 'order-title';
-   title.append(heading, node('strong', '฿9'));
+   title.append(heading, node('strong', '฿'+order.amount));
    const steps = node('ol');
    steps.className = 'order-steps';
    const current = node('li', 'รอตรวจยอด');
@@ -90,8 +93,8 @@ async function reload(){
    card.append(title, steps, btn('ดูวิธีชำระ', () => showPending(order, mode === 'developing')));
    pending.append(card);
   } else {
-   card.classList.add('order-ready');
-   card.append(heading, btn('เปิดแอป ›', () => beam||order.opened ? run(() => open(order)) : showCode(order)));
+   card.classList.add('order-ready');if(order.refunded>0)card.append(node('p','คืนเงินบางส่วน '+order.refunded+' บาท'));
+   card.append(heading, btn('เปิดแอป ›', () => order.provider==='beam'||order.opened ? run(() => open(order)) : showCode(order)));
    ready.append(card);
   }
  }
@@ -113,13 +116,16 @@ async function connect(){
   }
   if(liff.isInClient())el('open-line').hidden=true;
   await reload();
-  const selected=query.get('buy');if(!admin&&mode==='developing'&&beam&&Object.hasOwn(APPS,selected)){el('product').value=selected;el('buy').open=true;}
+  const selected=query.get('buy');if(!admin&&beam&&Object.hasOwn(APPS,selected)){el('product').value=selected;el('buy').open=true;}
   try{if(!liff.isInClient())return;const p=await liff.getProfile();el('name').textContent=p.displayName||'บัญชี LINE';el('profile').hidden=false;const u=p.pictureUrl?new URL(p.pictureUrl):null;if(u?.protocol==='https:'&&['profile.line-scdn.net','profile.line-apps.com'].includes(u.hostname)){el('avatar').hidden=false;el('avatar').src=u.href;}}catch{}
  }catch(e){report(e)}
 }
 for(const [id,title] of Object.entries(APPS)){const o=node('option',title);o.value=id;el('product').append(o);}
+const legacyLink=link('มีรหัสเดิม','/apps/checkout.html?legacy=1');
+legacyLink.onclick=e=>{if(!Object.hasOwn(APPS,el('product').value)){e.preventDefault();msg('เลือกแอปที่มีรหัสเดิมก่อน');return;}legacyLink.href='/apps/checkout.html?legacy=1&app='+encodeURIComponent(el('product').value);};
+el('buy').append(legacyLink);
 window.addEventListener('pageshow',()=>{if(liff?.isLoggedIn())run(reload)});
-el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});await reload();if(order.status==='PENDING')showPending(order,test);});
+el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});await reload();if(order.status==='PENDING')showPending(order,test);else if(order.status==='REFUNDED')msg('ออเดอร์นี้คืนเงินแล้ว กรุณาติดต่อร้านก่อนซื้อใหม่');});
 el('avatar').onerror=()=>{el('avatar').hidden=true};
 if (Object.hasOwn(ids,mode)){
  if(admin){document.querySelector('h1').textContent='หลังร้าน Kahub';document.title='หลังร้าน Kahub';}
