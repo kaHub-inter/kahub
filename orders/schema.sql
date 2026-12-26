@@ -14,4 +14,10 @@ CREATE TABLE IF NOT EXISTS kahub_mini_orders (
 );
 CREATE INDEX IF NOT EXISTS kahub_mini_pending ON kahub_mini_orders (created_at DESC) WHERE status='PENDING';
 ALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS beam_link_id text UNIQUE;
+ALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS beam_environment text CHECK (beam_environment IN ('playground','production'));
+ALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS refunded_sat integer NOT NULL DEFAULT 0 CHECK (refunded_sat>=0 AND refunded_sat<=amount_sat);
+CREATE TABLE IF NOT EXISTS kahub_beam_refunds (
+ refund_id text PRIMARY KEY, order_id text NOT NULL REFERENCES kahub_mini_orders(id), charge_id text NOT NULL,
+ amount_sat integer NOT NULL CHECK (amount_sat>0),environment text NOT NULL CHECK (environment IN ('playground','production')),created_at timestamptz NOT NULL DEFAULT now()
+);
 COMMIT;
