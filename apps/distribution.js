@@ -53,3 +53,8 @@ button?.addEventListener('click', async () => {
     refresh();
   }
 });
+
+if(location.hostname!=='app.kahub.biz'&&location.hostname!=='kahub.biz'){
+ const purchase=document.querySelector('a[href*="checkout.html?app="]');
+ if(purchase){const url=new URL(purchase.href);purchase.href='/my-app/?kabiz=developing&buy='+encodeURIComponent(url.searchParams.get('app'));purchase.textContent='ทดลองซื้อ 9 บาท';const note=purchase.closest('.distribution-actions')?.previousElementSibling;if(note?.classList.contains('muted'))note.textContent='Sandbox · ไม่ใช้เงินจริง';}
+}
