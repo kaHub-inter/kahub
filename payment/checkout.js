@@ -8,7 +8,9 @@ else{
  by('receipt-app').textContent=APPS[app];
  by('redeem').action='/apps/access/'+app;
  by('invalid').hidden=q.get('code')!=='invalid';
- const live=document.body.dataset.paymode==='live';
+ const development=location.hostname!=='app.kahub.biz'&&location.hostname!=='kahub.biz';
+ if(development){location.replace('/my-app/?kabiz=developing&buy='+encodeURIComponent(app));}
+ const live=!development&&document.body.dataset.paymode==='live';
  by('pay-transfer').hidden=!live;
  by('holding').hidden=live;
  by('pay').hidden=false;
