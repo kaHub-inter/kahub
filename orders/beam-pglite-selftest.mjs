@@ -17,8 +17,8 @@ const refundFixtures={};
 const remote=async(url,options)=>{
  assert.equal(new URL(url).hostname,'playground.api.beamcheckout.com');
  if(url.includes('/refunds/'))return Response.json(refundFixtures[url.split('/').pop()]);
- if(url.includes('/charges/'))return Response.json({chargeId:'ch_1',merchantId:'test-merchant',status:'SUCCEEDED',referenceId:lastOrder.referenceId,currency:'THB',amount:900,source:'PAYMENT_LINK',sourceId:'link-1'});
- if(options.method==='POST'){createCalls++;lastOrder=JSON.parse(options.body).order;assert.equal(options.headers['x-beam-idempotency-key'],lastOrder.referenceId);assert.equal(lastOrder.netAmount,900);return Response.json({id:'link-1',url:'https://playground-pay.beamcheckout.com/test-merchant/link-1'});}
+ if(url.includes('/charges/'))return Response.json({chargeId:'ch_1',merchantId:'test-merchant',status:'SUCCEEDED',referenceId:lastOrder.referenceId,currency:'THB',amount:2900,source:'PAYMENT_LINK',sourceId:'link-1'});
+ if(options.method==='POST'){createCalls++;lastOrder=JSON.parse(options.body).order;assert.equal(options.headers['x-beam-idempotency-key'],lastOrder.referenceId);assert.equal(lastOrder.netAmount,2900);return Response.json({id:'link-1',url:'https://playground-pay.beamcheckout.com/test-merchant/link-1'});}
  assert.equal(url,'https://playground.api.beamcheckout.com/api/v1/payment-links/link-1');return Response.json({paymentLinkId:'link-1',merchantId:'test-merchant',url:'https://playground-pay.beamcheckout.com/test-merchant/link-1',status:remoteState,order:lastOrder});
 };
 const handler=orderHandler({sql,env,identify:async token=>({A:a,B:b,O:owner})[token[0]],fetcher:remote});
@@ -40,13 +40,13 @@ assert.equal(first.order.status,'PENDING');
 assert.equal((await req('A','create',{app:'money'})).order.id,id);
 assert.equal((await req('B','beam-pay',{id})).status,404);
 assert.equal((await req('A','open',{id})).status,404);
-assert.equal((await req('O','approve',{id,amount:9,bankRef:'TEST-123'})).status,409);
+assert.equal((await req('O','approve',{id,amount:29,bankRef:'TEST-123'})).status,409);
 assert.equal((await req('A','beam-check',{id})).state,'UNCREATED');
 assert.equal(createCalls,0);
 assert.equal((await req('A','beam-pay',{id})).state,'ACTIVE');
 assert.equal((await req('A','beam-pay',{id})).state,'ACTIVE');
 assert.equal(createCalls,1);
-const paid={merchantId:'test-merchant',paymentLinkId:'link-1',status:'PAID',order:{currency:'THB',netAmount:900,referenceId:id}};
+const paid={merchantId:'test-merchant',paymentLinkId:'link-1',status:'PAID',order:{currency:'THB',netAmount:2900,referenceId:id}};
 assert.equal(await webhook(paid,'payment_link.paid',false),401);
 assert.equal(await webhook({...paid,merchantId:'other'}),409);
 assert.equal(await webhook({...paid,order:{...paid.order,netAmount:901}}),409);
@@ -79,7 +79,7 @@ assert.equal(await webhook(refund,'refund.succeeded'),200);
 assert.equal(await webhook(refund,'refund.succeeded'),200);
 assert.equal((await pg.query('SELECT refunded_sat FROM kahub_mini_orders WHERE id=$1',[id])).rows[0].refunded_sat,300);
 assert.equal(await routePayment(request,{env,lookupBeam}),'pass-paid');
-const full={...refund,refundId:'re_2',amount:600};refundFixtures.re_2=full;
+const full={...refund,refundId:'re_2',amount:2600};refundFixtures.re_2=full;
 assert.equal(await webhook(full,'refund.succeeded'),200);
 assert.equal(await webhook(full,'refund.succeeded'),200);
 assert.equal(await webhook(paid),200); // late duplicate payment never restores entitlement
@@ -104,7 +104,7 @@ const liveEnv={...prod,KAHUB_ORDERS_SECRET:'z'.repeat(64),KAHUB_ADMIN_LINE_SUB:o
 let productionCalled=0,liveRef;
 const liveHandler=orderHandler({sql,env:liveEnv,identify:async token=>token[0]==='B'?b:null,fetcher:async(url,options)=>{
  assert.equal(url,'https://api.beamcheckout.com/api/v1/payment-links');productionCalled++;
- const j=JSON.parse(options.body);assert.equal(j.order.netAmount,900);assert.equal(j.redirectUrl,'https://app.kahub.biz/my-app/?kabiz=published');assert.equal(j.cancelUrl,j.redirectUrl);liveRef=j.order.referenceId;
+ const j=JSON.parse(options.body);assert.equal(j.order.netAmount,2900);assert.equal(j.redirectUrl,'https://app.kahub.biz/my-app/?kabiz=published');assert.equal(j.cancelUrl,j.redirectUrl);liveRef=j.order.referenceId;
  return Response.json({id:'prod-link',url:'https://pay.beamcheckout.com/prod-test-fixture/prod-link'});
 }});
 async function liveReq(op,data={}){

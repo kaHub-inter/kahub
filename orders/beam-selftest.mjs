@@ -8,7 +8,7 @@ const env={KAHUB_ORDERS_MODE:'developing',KAHUB_TEST_ORIGIN:'https://sandbox.exa
 const rows=[],refunds=[];let createCalls=0, grants=0, remoteState='ACTIVE', lastOrder;
 const sql=async(parts,...args)=>{
  const q=parts.join('?');
- if(q.startsWith('INSERT')){let row=rows.find(r=>r.account_key===args[1]&&r.app===args[2]);if(!row){row={id:args[0],account_key:args[1],app:args[2],status:'PENDING',amount_sat:900,created_at:new Date(),beam_link_id:null,beam_environment:args[3],refunded_sat:0};rows.push(row);}return [row];}
+ if(q.startsWith('INSERT')){let row=rows.find(r=>r.account_key===args[1]&&r.app===args[2]);if(!row){row={id:args[0],account_key:args[1],app:args[2],status:'PENDING',amount_sat:args[4],created_at:new Date(),beam_link_id:null,beam_environment:args[3],refunded_sat:0};rows.push(row);}return [row];}
  if(q.startsWith('SELECT refund_id'))return refunds.filter(r=>r.refund_id===args[0]&&r.order_id===args[1]&&r.charge_id===args[2]&&r.amount_sat===args[3]&&r.environment===args[4]);
  if(q.startsWith('SELECT')){if(q.includes('WHERE account_key='))return rows.filter(r=>r.account_key===args[0]);return rows.filter(r=>r.id===args[0]&&(!q.includes('AND account_key=')||r.account_key===args[1])&&(!q.includes("status='APPROVED'")||r.status==='APPROVED')&&(!q.includes('bank_ref=')||r.bank_ref===args[1])&&(!q.includes('refunded_sat<amount_sat')||r.refunded_sat<r.amount_sat));}
  if(q.includes('SET beam_link_id=')){const r=rows.find(x=>x.id===args[1]&&x.status==='PENDING'&&(!x.beam_link_id||x.beam_link_id===args[0]));if(r){r.beam_link_id=args[0];return [r];}return [];}
@@ -21,8 +21,8 @@ const refundFixtures={};
 const remote=async(url,options)=>{
  assert.equal(new URL(url).hostname,'playground.api.beamcheckout.com');
  if(url.includes('/refunds/'))return Response.json(refundFixtures[url.split('/').pop()]);
- if(url.includes('/charges/'))return Response.json({chargeId:'ch_1',merchantId:'test-merchant',status:'SUCCEEDED',referenceId:lastOrder.referenceId,currency:'THB',amount:900,source:'PAYMENT_LINK',sourceId:'link-1'});
- if(options.method==='POST'){createCalls++;lastOrder=JSON.parse(options.body).order;assert.equal(options.headers['x-beam-idempotency-key'],lastOrder.referenceId);assert.equal(lastOrder.netAmount,900);return Response.json({id:'link-1',url:'https://playground-pay.beamcheckout.com/test-merchant/link-1'});}
+ if(url.includes('/charges/'))return Response.json({chargeId:'ch_1',merchantId:'test-merchant',status:'SUCCEEDED',referenceId:lastOrder.referenceId,currency:'THB',amount:2900,source:'PAYMENT_LINK',sourceId:'link-1'});
+ if(options.method==='POST'){createCalls++;lastOrder=JSON.parse(options.body).order;assert.equal(options.headers['x-beam-idempotency-key'],lastOrder.referenceId);assert.equal(lastOrder.netAmount,2900);return Response.json({id:'link-1',url:'https://playground-pay.beamcheckout.com/test-merchant/link-1'});}
  assert.equal(url,'https://playground.api.beamcheckout.com/api/v1/payment-links/link-1');return Response.json({paymentLinkId:'link-1',merchantId:'test-merchant',url:'https://playground-pay.beamcheckout.com/test-merchant/link-1',status:remoteState,order:lastOrder});
 };
 const handler=orderHandler({sql,env,identify:async token=>({A:a,B:b,O:owner})[token[0]],fetcher:remote});
@@ -44,13 +44,13 @@ assert.equal(first.order.status,'PENDING');
 assert.equal((await req('A','create',{app:'money'})).order.id,id);
 assert.equal((await req('B','beam-pay',{id})).status,404);
 assert.equal((await req('A','open',{id})).status,404);
-assert.equal((await req('O','approve',{id,amount:9,bankRef:'TEST-123'})).status,409);
+assert.equal((await req('O','approve',{id,amount:29,bankRef:'TEST-123'})).status,409);
 assert.equal((await req('A','beam-check',{id})).state,'UNCREATED');
 assert.equal(createCalls,0);
 assert.equal((await req('A','beam-pay',{id})).state,'ACTIVE');
 assert.equal((await req('A','beam-pay',{id})).state,'ACTIVE');
 assert.equal(createCalls,1);
-const paid={merchantId:'test-merchant',paymentLinkId:'link-1',status:'PAID',order:{currency:'THB',netAmount:900,referenceId:id}};
+const paid={merchantId:'test-merchant',paymentLinkId:'link-1',status:'PAID',order:{currency:'THB',netAmount:2900,referenceId:id}};
 assert.equal(await webhook(paid,'payment_link.paid',false),401);
 assert.equal(await webhook({...paid,merchantId:'other'}),409);
 assert.equal(await webhook({...paid,order:{...paid.order,netAmount:901}}),409);
@@ -83,7 +83,7 @@ assert.equal(await webhook(refund,'refund.succeeded'),200);
 assert.equal(await webhook(refund,'refund.succeeded'),200);
 assert.equal(rows[0].refunded_sat,300);
 assert.equal(await routePayment(request,{env,lookupBeam}),'pass-paid');
-const full={...refund,refundId:'re_2',amount:600};refundFixtures.re_2=full;
+const full={...refund,refundId:'re_2',amount:2600};refundFixtures.re_2=full;
 assert.equal(await webhook(full,'refund.succeeded'),200);
 assert.equal(await webhook(full,'refund.succeeded'),200);
 assert.equal(await webhook(paid),200); // late duplicate payment never restores entitlement
@@ -108,7 +108,7 @@ const liveEnv={...prod,KAHUB_ORDERS_SECRET:'z'.repeat(64),KAHUB_ADMIN_LINE_SUB:o
 let productionCalled=0,liveRef;
 const liveHandler=orderHandler({sql,env:liveEnv,identify:async token=>token[0]==='B'?b:null,fetcher:async(url,options)=>{
  assert.equal(url,'https://api.beamcheckout.com/api/v1/payment-links');productionCalled++;
- const j=JSON.parse(options.body);assert.equal(j.order.netAmount,900);assert.equal(j.redirectUrl,'https://app.kahub.biz/my-app/?kabiz=published');assert.equal(j.cancelUrl,j.redirectUrl);liveRef=j.order.referenceId;
+ const j=JSON.parse(options.body);assert.equal(j.order.netAmount,2900);assert.equal(j.redirectUrl,'https://app.kahub.biz/my-app/?kabiz=published');assert.equal(j.cancelUrl,j.redirectUrl);liveRef=j.order.referenceId;
  return Response.json({id:'prod-link',url:'https://pay.beamcheckout.com/prod-test-fixture/prod-link'});
 }});
 async function liveReq(op,data={}){

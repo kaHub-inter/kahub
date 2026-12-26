@@ -16,16 +16,16 @@ async function req(who,op,data={},actual=handler){
  await actual({method:'POST',headers:{origin:'https://app.kahub.biz',authorization:'Bearer '+who.repeat(70)},body:{mode:'developing',op,...data}},r);
  assert.equal(r.h['Cache-Control'],'private, no-store');return {status:r.s,...result,headers:r.h};
 }
-const first=await req('A','create',{app:'money'});assert.equal(first.status,200);assert.equal(first.order.status,'PENDING');assert.equal(first.test,true);
+const first=await req('A','create',{app:'money'});assert.equal(first.status,200);assert.equal(first.order.status,'PENDING');assert.equal(first.test,true);assert.equal(first.order.amount,29);
 assert.equal((await req('A','create',{app:'money'})).order.id,first.order.id);
 assert.equal((await req('A','admin-list')).status,403);
-assert.equal((await req('B','approve',{id:first.order.id,bankRef:'bank002',amount:9})).status,403);
+assert.equal((await req('B','approve',{id:first.order.id,bankRef:'bank002',amount:29})).status,403);
 assert.equal((await req('A','code',{id:first.order.id})).status,404);
 assert.deepEqual((await req('B','list')).orders,[]);
 assert.equal((await req('O','approve',{id:first.order.id,bankRef:'bank002',amount:8})).status,400);
-assert.equal((await req('O','approve',{id:first.order.id,bankRef:'bank002',amount:9})).status,200);
+assert.equal((await req('O','approve',{id:first.order.id,bankRef:'bank002',amount:29})).status,200);
 const next=await req('B','create',{app:'money'});
-assert.equal((await req('O','approve',{id:next.order.id,bankRef:'bank002',amount:9})).error,'bank_reference_already_used');
+assert.equal((await req('O','approve',{id:next.order.id,bankRef:'bank002',amount:29})).error,'bank_reference_already_used');
 assert.equal((await req('O','admin-list')).orders.length,2);
 const issued=await req('A','code',{id:first.order.id});assert.match(issued.code,/^KA-[A-F0-9]{24}$/);
 assert.equal((await req('B','open',{id:first.order.id,code:issued.code})).status,404);
