@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHmac} from 'node:crypto';
+import {PGlite} from '@electric-sql/pglite';
+import {orderHandler} from './core.js';
+import {applyPaid,applyRefund,beamConfig} from './beam.js';
+import {APPS,CURRENT_PRICE_SAT} from '../payment/apps.js';
+const pg=new PGlite();const secret='x'.repeat(64), owner='U'+'1'.repeat(32), b='U'+'2'.repeat(32), a='U'+'3'.repeat(32);
+const key=sub=>createHmac('sha256',secret).update('kahub-orders-v1:'+sub).digest('hex');
+const oldSchema="BEGIN;\nCREATE TABLE IF NOT EXISTS kahub_mini_orders (\n id text PRIMARY KEY CHECK (id ~ '^KH-[A-F0-9]{20}$'),\n account_key text NOT NULL CHECK (account_key ~ '^[a-f0-9]{64}$'),\n app text NOT NULL CHECK (app IN ('certificates','practice','health','money','contacts','myfont','english','live')),\n amount_sat integer NOT NULL DEFAULT 900 CHECK (amount_sat=900),\n status text NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','APPROVED')),\n bank_ref text UNIQUE,\n created_at timestamptz NOT NULL DEFAULT now(),\n approved_at timestamptz,\n opened_at timestamptz,\n UNIQUE(account_key,app),\n CHECK ((status='APPROVED') = (bank_ref IS NOT NULL AND approved_at IS NOT NULL))\n);\nCREATE INDEX IF NOT EXISTS kahub_mini_pending ON kahub_mini_orders (created_at DESC) WHERE status='PENDING';\nALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS beam_link_id text UNIQUE;\nALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS beam_environment text CHECK (beam_environment IN ('playground','production'));\nALTER TABLE kahub_mini_orders ADD COLUMN IF NOT EXISTS refunded_sat integer NOT NULL DEFAULT 0 CHECK (refunded_sat>=0 AND refunded_sat<=amount_sat);\nCREATE TABLE IF NOT EXISTS kahub_beam_refunds (\n refund_id text PRIMARY KEY, order_id text NOT NULL REFERENCES kahub_mini_orders(id), charge_id text NOT NULL,\n amount_sat integer NOT NULL CHECK (amount_sat>0),environment text NOT NULL CHECK (environment IN ('playground','production')),created_at timestamptz NOT NULL DEFAULT now()\n);\nCOMMIT;\n";
+await pg.exec(oldSchema);
+const historicalLegacy='KH-'+'A'.repeat(20),historicalBeam='KH-'+'B'.repeat(20);
+await pg.query("INSERT INTO kahub_mini_orders(id,account_key,app,beam_environment,beam_link_id) VALUES($1,$2,'health',NULL,NULL),($3,$2,'practice','playground','historic-link')",[historicalLegacy,key(b),historicalBeam]);
+const schema=fs.readFileSync(new URL('./schema.sql',import.meta.url),'utf8');
+await pg.exec(schema);await pg.exec(schema);
+const sql=async(parts,...args)=>(await pg.query(parts.reduce((s,p,i)=>s+(i?'$'+i:'')+p,''),args)).rows;
+const env={KAHUB_ORDERS_MODE:'developing',KAHUB_TEST_ORIGIN:'https://sandbox.example.org',KAHUB_ORDERS_SECRET:secret,KAHUB_ADMIN_LINE_SUB:owner};
+const identify=async token=>({A:a,B:b,O:owner})[token[0]];
+const handler=orderHandler({sql,env,identify});
+async function req(who,op,data={}){
+ let result;const res={setHeader(){},status(i){this.s=i;return this},json(x){result=x}};
+ await handler({method:'POST',headers:{origin:env.KAHUB_TEST_ORIGIN,authorization:'Bearer '+who.repeat(70)},body:{mode:'developing',op,...data}},res);return {status:res.s,...result};
+}
+assert.equal(CURRENT_PRICE_SAT,2900);
+for(const app of Object.keys(APPS)){const r=await req('A','create',{app,amount:9});assert.equal(r.status,200);assert.equal(r.order.amount,29);}
+assert.equal((await req('A','create',{app:'taxtidy'})).status,400);
+const oldOrder=await req('B','create',{app:'health'});assert.equal(oldOrder.order.id,historicalLegacy);assert.equal(oldOrder.order.amount,9);
+assert.equal((await req('O','approve',{id:historicalLegacy,bankRef:'historic-ref',amount:29})).status,409);
+assert.equal((await req('O','approve',{id:historicalLegacy,bankRef:'historic-ref',amount:9})).status,200);
+const code=(await req('B','code',{id:historicalLegacy})).code;
+assert.equal((await req('B','open',{id:historicalLegacy,code})).url,'/apps/health/');
+const fresh=(await req('A','create',{app:'money'})).order;
+assert.equal((await req('O','approve',{id:fresh.id,bankRef:'new-ref',amount:9})).status,409);
+assert.equal((await req('O','approve',{id:fresh.id,bankRef:'new-ref',amount:29})).status,200);
+const config=beamConfig({...env,KAHUB_BEAM_PLAYGROUND:'true',BEAM_PLAYGROUND_MERCHANT_ID:'test-merchant',BEAM_PLAYGROUND_API_KEY:'fixture',BEAM_PLAYGROUND_HMAC_KEY:Buffer.alloc(32,1).toString('base64')});
+const paid={merchantId:config.merchant,paymentLinkId:'historic-link',status:'PAID',order:{currency:'THB',netAmount:900,referenceId:historicalBeam}};
+assert.equal(await applyPaid(sql,{...paid,order:{...paid.order,netAmount:2900}},config),false);
+assert.equal(await applyPaid(sql,paid,config),true);
+const refund={refundId:'historic-refund',chargeId:'historic-charge',merchantId:config.merchant,referenceId:historicalBeam,amount:900,currency:'THB',status:'SUCCEEDED'};
+const remote=async url=>Response.json(url.includes('/refunds/')?refund:{chargeId:refund.chargeId,merchantId:config.merchant,status:'SUCCEEDED',referenceId:historicalBeam,currency:'THB',amount:900,source:'PAYMENT_LINK',sourceId:'historic-link'});
+assert.equal(await applyRefund(sql,refund,config,remote),true);
+assert.equal(await applyRefund(sql,refund,config,remote),true);
+assert.equal((await req('B','list')).orders.find(o=>o.id===historicalBeam).status,'REFUNDED');
+assert.equal((await req('B','open',{id:historicalBeam})).status,404);
+await pg.close();console.log('PASS all eight 29-baht orders, old 9-baht legacy approval and access, old Beam verified payment/refund, wrong amount rejection, idempotent migration and refund');

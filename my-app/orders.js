@@ -21,7 +21,7 @@ async function call(op,data={}){
  const r=await fetch('/api/mini-orders',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'content-type':'application/json','authorization':'Bearer '+token},body:JSON.stringify({mode,op,...data})});
  const out=await r.json();if(!r.ok)throw Error(out.error||'unavailable');return out;
 }
-const messages={not_ready:'ระบบออเดอร์ใหม่ยังไม่เปิดใช้ รหัสเดิมยังใช้จากหน้าร้านได้',owner_only:'หน้านี้สำหรับเจ้าของร้านเท่านั้น',login_required:'กรุณาเปิดผ่าน LINE และอนุญาตให้ยืนยันบัญชี',bank_reference_already_used:'เลขอ้างอิงนี้ถูกใช้ไปแล้ว กรุณาตรวจสลิป',check_reference_and_amount:'ตรวจยอด 9 บาท และกรอกเลขอ้างอิงให้ถูกต้อง',invalid_code:'รหัสไม่ถูกต้อง กรุณาตรวจอีกครั้ง',not_pending:'ออเดอร์นี้ไม่ได้อยู่ในสถานะรอตรวจยอด',not_found:'ไม่พบออเดอร์นี้ในบัญชีของคุณ'};
+const messages={not_ready:'ระบบออเดอร์ใหม่ยังไม่เปิดใช้ รหัสเดิมยังใช้จากหน้าร้านได้',owner_only:'หน้านี้สำหรับเจ้าของร้านเท่านั้น',login_required:'กรุณาเปิดผ่าน LINE และอนุญาตให้ยืนยันบัญชี',bank_reference_already_used:'เลขอ้างอิงนี้ถูกใช้ไปแล้ว กรุณาตรวจสลิป',check_reference_and_amount:'ตรวจยอดตามออเดอร์ และกรอกเลขอ้างอิงให้ถูกต้อง',invalid_code:'รหัสไม่ถูกต้อง กรุณาตรวจอีกครั้ง',not_pending:'ออเดอร์นี้ไม่ได้อยู่ในสถานะรอตรวจยอด',not_found:'ไม่พบออเดอร์นี้ในบัญชีของคุณ'};
 const report=e=>msg(messages[e.message]||'ยังเชื่อมต่อระบบออเดอร์ไม่ได้ กรุณาลองอีกครั้ง');
 async function run(f){if(busy)return;busy=true;try{await f()}catch(e){report(e)}finally{busy=false}}
 function paymentStep(number,title,summary){
@@ -31,23 +31,8 @@ function paymentStep(number,title,summary){
 }
 function showPending(order,test){
  const box=node('div');
- if(order.provider==='beam'){if(!beam){box.append(node('h2',order.title),node('p','ระบบชำระเงินยังไม่พร้อม กรุณารอหรือติดต่อร้าน'));showDialog(box);return;}box.append(node('h2',order.title),node('p',test?'Beam Playground · ทดสอบ 9 บาท ไม่ใช้เงินจริง':'ยอด '+order.amount+' บาท · จ่ายครั้งเดียว'),btn(test?'ชำระทดสอบผ่าน Beam':'ชำระเงินผ่าน Beam',()=>run(async()=>{const result=await call('beam-pay',{id:order.id});if(result.state==='ACTIVE'){location.assign(result.url);return;} dialog.close();await reload();if(result.state==='CLOSED')msg('ลิงก์หมดอายุ กรุณาติดต่อร้านเพื่อตรวจสอบก่อนสั่งใหม่');if(result.state==='REFUNDED')msg('ออเดอร์นี้คืนเงินแล้ว');})));showDialog(box);return;}
- if(beam){box.append(node('h2',order.title),node('p','ออเดอร์เดิม กรุณาติดต่อร้านเพื่อตรวจยอดก่อนชำระเพิ่มเติม'));showDialog(box);return;}
- if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
- box.className='payment-flow';
- const title=node('h2','ชำระด้วยพร้อมเพย์');title.id='pay-title';title.className='pay-title';
- const summary=node('div');summary.className='pay-summary';
- const amount=node('strong','9 บาท');amount.className='pay-amount';summary.append(node('h3',order.title),amount);
- const image=node('img');image.src='/payment/promptpay-9.png';image.alt='QR พร้อมเพย์ ยอด 9 บาท';image.width=272;image.height=272;image.className='pay-qr';
- const download=node('div');download.className='pay-download';
- const save=link('บันทึก QR','/payment/promptpay-9.png');save.download='Kahub-PromptPay-9.png';download.append(save);
- const fallback=node('details');fallback.className='pay-fallback';fallback.append(node('summary','ดูเลขออเดอร์ (ถ้าต้องใช้)'),node('p',order.id));
- const draft='แจ้งชำระเงิน KaHub\n'+order.title+' · 9 บาท\nเลขออเดอร์: '+order.id;
- const actions=node('div');actions.className='pay-actions';
- const slip=link('ส่งสลิปใน LINE','https://line.me/R/oaMessage/%40027xedej/?'+encodeURIComponent(draft));slip.className='button';
- const approvalNote=node('p','ตรวจยอดแล้ว เปิดแอปได้ที่ «แอปของฉัน»');approvalNote.className='pay-note';
- actions.append(slip,approvalNote);
- box.append(title,summary,paymentStep('1','สแกนหรือบันทึก QR','ตรวจชื่อผู้รับและยอดก่อนโอน'),image,download,paymentStep('2','ส่งสลิปใน LINE','ส่งข้อความที่เตรียมไว้ แล้วแนบรูปสลิป'),fallback,actions);showDialog(box);
+ if(order.provider==='beam'){if(!beam){box.append(node('h2',order.title),node('p','ระบบชำระเงินยังไม่พร้อม กรุณารอหรือติดต่อร้าน'));showDialog(box);return;}box.append(node('h2',order.title),node('p',test?'Beam Playground · ทดสอบ '+order.amount+' บาท ไม่ใช้เงินจริง':'ยอด '+order.amount+' บาท · จ่ายครั้งเดียว'),btn(test?'ชำระทดสอบผ่าน Beam':'ชำระเงินผ่าน Beam',()=>run(async()=>{const result=await call('beam-pay',{id:order.id});if(result.state==='ACTIVE'){location.assign(result.url);return;} dialog.close();await reload();if(result.state==='CLOSED')msg('ลิงก์หมดอายุ กรุณาติดต่อร้านเพื่อตรวจสอบก่อนสั่งใหม่');if(result.state==='REFUNDED')msg('ออเดอร์นี้คืนเงินแล้ว');})));showDialog(box);return;}
+ box.append(node('h2',order.title),node('p','ยอดออเดอร์ '+order.amount+' บาท · ยังไม่เปิด QR ใหม่ กรุณาติดต่อร้านหากชำระไว้แล้ว ไม่ต้องโอนซ้ำ'),node('p','เลขออเดอร์: '+order.id));const draft='ตรวจออเดอร์ KaHub\n'+order.title+' · '+order.amount+' บาท\nเลขออเดอร์: '+order.id;box.append(link('ติดต่อร้าน','https://line.me/R/oaMessage/%40027xedej/?'+encodeURIComponent(draft)));showDialog(box);
 }
 async function open(order,code){const result=await call('open',{id:order.id,code});if(result.url==='/apps/'+order.app+'/')location.assign(result.url);}
 function showCode(order){
@@ -57,9 +42,9 @@ function showCode(order){
 function approval(order){
  const bank=node('input');bank.type='text';bank.autocomplete='off';bank.setAttribute('aria-label','เลขอ้างอิงจากธนาคาร');
  const test=mode==='developing';
- const box=node('div');box.append(node('h2',test?'อนุมัติออเดอร์ทดสอบ':'ตรวจยอด '+order.id),node('p',test?'ขั้นนี้ไม่ต้องโอนเงิน':'หลังเช็กว่าเงินเข้า 9 บาทจริง ให้ใส่เลขอ้างอิงธนาคารก่อนอนุมัติ'));
+ const box=node('div');box.append(node('h2',test?'อนุมัติออเดอร์ทดสอบ':'ตรวจยอด '+order.id),node('p',test?'ขั้นนี้ไม่ต้องโอนเงิน':'หลังเช็กว่าเงินเข้า '+order.amount+' บาทจริง ให้ใส่เลขอ้างอิงธนาคารก่อนอนุมัติ'));
  if(!test)box.append(bank);
- box.append(btn(test?'อนุมัติทดสอบ':'ยืนยันว่าตรวจยอดเข้าแล้ว 9 บาท',()=>run(async()=>{await call('approve',{id:order.id,bankRef:test?'TEST-'+order.id:bank.value,amount:9});dialog.close();await reload();})));
+ box.append(btn(test?'อนุมัติทดสอบ':'ยืนยันว่าตรวจยอดเข้าแล้ว '+order.amount+' บาท',()=>run(async()=>{await call('approve',{id:order.id,bankRef:test?'TEST-'+order.id:bank.value,amount:order.amount});dialog.close();await reload();})));
  showDialog(box);
 }
 async function reload(){

@@ -1,5 +1,5 @@
 # KaHub Beam production-ready candidate (OFF; not a release)
-Candidate based on integrated sandbox PR #5. No production settings, keys, DB changes or transactions performed. Start with **money / สมุดรายรับรายจ่าย, ฿9 once (900 satang)**, server allowlist only. Existing legacy catalog stays separate; newly drafted Admin apps and TaxTidy are not sold through this route. Confirm Beam account payment-method minimums and fees for ฿9 before enabling. No automatic fee pass-through assumed.
+Candidate based on integrated sandbox PR #5. No production settings, keys, DB changes or transactions performed. Start with **money / สมุดรายรับรายจ่าย, ฿29 once (2900 satang)**, server allowlist only. Existing legacy catalog stays separate; newly drafted Admin apps and TaxTidy are not sold through this route. Confirm Beam account payment-method minimums and fees for ฿29 before enabling. No automatic fee pass-through assumed.
 
 ## Approval gates
 1. Confirm full production merchant approval in Lighthouse, and complete Playground access. Obtain real documents accepted by Beam (never fabricate customer proof). Confirm LINE's policy classification for separately installable PWAs; do not use website route to circumvent in-app purchase rules. If LINE allows only a separate website checkout, design/approve a distinct compliant identity flow first; this LIFF-linked flow remains OFF. 
@@ -10,3 +10,5 @@ Candidate based on integrated sandbox PR #5. No production settings, keys, DB ch
 6. Register HTTPS /api/beam-webhook independently for each environment; subscribe payment_link.paid and refund.succeeded. GET refund and original charge verification use matching environment's merchant credentials. Failed refunds do not revoke. Ledger stores refund id, order, charge, amount and environment only; never log raw provider bodies. No endpoint initiates a refund; authorized owner does so in Beam dashboard. Confirm small controlled real purchase/refund separately after permission and approval, then monitor. 
 
 References: https://dev.docs.beamcheckout.com/switching-to-production ; https://docs.beamcheckout.com/payment-links/payment-links-integration ; https://docs.beamcheckout.com/webhook-authentication ; https://docs.beamcheckout.com/webhook-event-types ; https://docs.beamcheckout.com/refunds/refunds-api ; https://docs.beamcheckout.com/charges/charges-api .
+
+Price rollout: new orders 2900 satang, old orders 900 preserved; no new fixed QR, contact owner for old slips. Apply additive test migration before rollout; never change old order amount.

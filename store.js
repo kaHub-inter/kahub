@@ -1,3 +1,4 @@
+const sandboxCatalog=location.hostname!=='app.kahub.biz'&&location.hostname!=='kahub.biz';
 const products = [
   {
     id:'taxtidy',name:'TaxTidy · สมุดบันทึกภาษี',category:'เงินและเอกสาร',
@@ -8,16 +9,16 @@ const products = [
   {
     id:'work-english',name:'ฝึกภาษาอังกฤษ 30 วัน',category:'ภาษาและงาน',
     artwork:'./artwork/english.webp',href:'./apps/english/preview.html',
-    price:9,
+    price:29,
     summary:'ฝึกสถานการณ์ที่เจอจริงในงาน เช่น คุยกับลูกค้า นัดหมาย และตอบข้อความ',
   },
   {
     id:'live-script',name:'ไลฟ์คล่อง 7 วัน',category:'ขายออนไลน์',
     artwork:'./artwork/live.webp',href:'./apps/live/preview.html',
-    price:9,
+    price:29,
     summary:'เตรียมสคริปต์เปิดไลฟ์ ตอบคอมเมนต์ และปิดการขายด้วยคำพูดของร้านคุณ',
   },
-];
+].filter(item=>!sandboxCatalog||item.id!=='taxtidy');
 
 const select=id=>document.getElementById(id);
 const panel=select('panel');
@@ -143,6 +144,7 @@ function openView(focus=false) {
 }
 const storeFilters = select('store-filters');
 let filter = '';
+const taxFilter=storeFilters.querySelector('[data-filter="399"]');if(sandboxCatalog)taxFilter?.remove();else if(taxFilter)taxFilter.hidden=false;
 const builtIn = builtInLinks.map(link => ({
   id: new URL(link.href).pathname.split('/').at(-2),
   name: link.querySelector('strong').textContent,
@@ -150,7 +152,7 @@ const builtIn = builtInLinks.map(link => ({
   keywords: link.dataset.appSearch,
   category: link.dataset.category,
   href: link.href,
-  price: 9,
+  price:29,
   icon: link.querySelector('.app-icon'),
   tile: link,
 }));
@@ -334,7 +336,7 @@ async function loadDatabaseCatalog(){
   const data=await r.json();if(!Array.isArray(data.products))return;
   const safe=raw=>{try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
   databaseProducts=data.products.flatMap(p=>{
-   const href=safe(p.previewUrl);if(!href||typeof p.title!=='string'||!Number.isInteger(p.priceSat)||!/^cat-[a-f0-9]{24}$/.test(p.id))return [];
+   const href=safe(p.previewUrl);if(sandboxCatalog&&(/taxtidy/i.test(p.title||'')||/\/taxtidy\//i.test(href||'')))return [];if(!href||typeof p.title!=='string'||!Number.isInteger(p.priceSat)||!/^cat-[a-f0-9]{24}$/.test(p.id))return [];
    return [{id:p.id,name:p.title,category:p.category,summary:p.summary,href,artwork:safe(p.artworkUrl),price:p.priceSat/100,comingSoon:true}];
   });
   const categories=new Set([...appCategories.querySelectorAll('[data-category]')].map(x=>x.dataset.category));

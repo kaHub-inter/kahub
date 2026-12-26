@@ -1,6 +1,6 @@
 import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {beamEnabled,beamRequested,beamConfig,beamProductAllowed,sandboxOrigin,paymentLink} from './beam.js';
-import {APPS} from '../payment/apps.js';
+import {APPS,CURRENT_PRICE_SAT,HISTORIC_PRICE_SAT} from '../payment/apps.js';
 const CHANNEL={developing:'2013113774',published:'2013113776'};
 const validId=x=>typeof x==='string'&&/^KH-[A-F0-9]{20}$/.test(x);
 const actor=(key,id)=>createHmac('sha256',key).update('kahub-orders-v1:'+id).digest('hex');
@@ -38,8 +38,8 @@ export function orderHandler({sql,env=process.env,identify=verifyLine,fetcher=fe
     }
     
     const ref=typeof b.bankRef==='string'?b.bankRef.trim():'';
-    if(!validId(b.id)||!(/^[a-zA-Z0-9._-]{5,90}$/).test(ref)||b.amount!==9)return respond(400,{error:'check_reference_and_amount'});
-    const rows=await sql`UPDATE kahub_mini_orders SET status='APPROVED',bank_ref=${ref},approved_at=now() WHERE id=${b.id} AND status='PENDING' AND amount_sat=900 AND beam_environment IS NULL AND beam_link_id IS NULL RETURNING id,app,status,opened_at,amount_sat,beam_environment,beam_link_id,refunded_sat`;
+    if(!validId(b.id)||!(/^[a-zA-Z0-9._-]{5,90}$/).test(ref)||![HISTORIC_PRICE_SAT,CURRENT_PRICE_SAT].includes(Number(b.amount)*100)||typeof b.amount!=='number')return respond(400,{error:'check_reference_and_amount'});
+    const rows=await sql`UPDATE kahub_mini_orders SET status='APPROVED',bank_ref=${ref},approved_at=now() WHERE id=${b.id} AND status='PENDING' AND amount_sat=${b.amount*100} AND beam_environment IS NULL AND beam_link_id IS NULL RETURNING id,app,status,opened_at,amount_sat,beam_environment,beam_link_id,refunded_sat`;
     return rows[0]?respond(200,{order:publicOrder(rows[0])}):respond(409,{error:'not_pending'});
    }
    if(op==='list'){
@@ -49,7 +49,7 @@ export function orderHandler({sql,env=process.env,identify=verifyLine,fetcher=fe
    if(op==='create'){
     if(!Object.hasOwn(APPS,b.app)||!beamProductAllowed(config,b.app))return respond(400,{error:'bad_app'});
     const id='KH-'+randomBytes(10).toString('hex').toUpperCase();
-    const rows=await sql`INSERT INTO kahub_mini_orders(id,account_key,app,beam_environment) VALUES(${id},${owner},${b.app},${config?.environment??null}) ON CONFLICT(account_key,app) DO UPDATE SET app=EXCLUDED.app RETURNING id,app,status,opened_at,amount_sat,beam_environment,beam_link_id,refunded_sat`;
+    const rows=await sql`INSERT INTO kahub_mini_orders(id,account_key,app,beam_environment,amount_sat) VALUES(${id},${owner},${b.app},${config?.environment??null},${CURRENT_PRICE_SAT}) ON CONFLICT(account_key,app) DO UPDATE SET app=EXCLUDED.app RETURNING id,app,status,opened_at,amount_sat,beam_environment,beam_link_id,refunded_sat`;
     return respond(200,{order:publicOrder(rows[0]),test:active==='developing',beam});
    }
    if(['beam-pay','beam-check'].includes(op)&&beam&&validId(b.id)){
