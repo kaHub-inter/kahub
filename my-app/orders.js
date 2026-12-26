@@ -4,7 +4,7 @@ const mode=query.get('kabiz'), admin=query.get('view')==='owner';
 const ids={developing:'2013113774-WinH0ikP',published:'2013113776-uTfDKfSa'};
 const el=id=>document.getElementById(id);
 const msg=t=>el('status').textContent=t;
-let liff, busy=false;
+let liff, busy=false, beam=false;
 const node=(tag,text)=>{const n=document.createElement(tag); if(text)n.textContent=text;return n};
 function btn(name,cb){const b=node('button',name);b.className='button';b.type='button';b.onclick=cb;return b;}
 function link(name,href){const a=node('a',name);a.className='button secondary';a.href=href;return a;}
@@ -31,6 +31,7 @@ function paymentStep(number,title,summary){
 }
 function showPending(order,test){
  const box=node('div');
+ if(test&&beam){box.append(node('h2',order.title),node('p','Beam Playground · ทดสอบ 9 บาท ไม่ใช้เงินจริง'),btn('ชำระทดสอบผ่าน Beam',()=>run(async()=>{const result=await call('beam-pay',{id:order.id});if(result.state==='ACTIVE'){location.assign(result.url);return;} dialog.close();await reload();if(result.state==='CLOSED')msg('ลิงก์หมดอายุ กรุณาติดต่อร้านเพื่อเริ่มออเดอร์ทดสอบใหม่');})));showDialog(box);return;}
  if(test){box.append(node('h2',order.title),node('p','เลขออเดอร์: '+order.id),node('p','ออเดอร์ทดสอบ กรุณาอย่าโอนเงินจริง'));showDialog(box);return}
  box.className='payment-flow';
  const title=node('h2','ชำระด้วยพร้อมเพย์');title.id='pay-title';title.className='pay-title';
@@ -61,7 +62,9 @@ function approval(order){
  showDialog(box);
 }
 async function reload(){
- const {orders}=await call(admin?'admin-list':'list');
+ let result=await call(admin?'admin-list':'list');beam=Boolean(result.beam);
+ if(beam&&!admin){for(const o of result.orders.filter(x=>x.status==='PENDING').slice(0,8)){try{await call('beam-check',{id:o.id});}catch{}} result=await call('list');}
+ const {orders}=result;
  const pending = el('purchases');
  const ready = el('ready-apps');
  pending.replaceChildren();
@@ -72,7 +75,7 @@ async function reload(){
   const heading = node('h3', order.title);
   if (admin) {
    card.append(heading, node('p', order.id + ' · ' + (order.status === 'PENDING' ? 'รอตรวจยอด' : 'ตรวจยอดแล้ว')));
-   if (order.status === 'PENDING') card.append(btn('ตรวจยอด', () => approval(order)));
+   if (order.status === 'PENDING'&&!beam) card.append(btn('ตรวจยอด', () => approval(order)));
    pending.append(card);
   } else if (order.status === 'PENDING') {
    const title = node('div');
@@ -88,7 +91,7 @@ async function reload(){
    pending.append(card);
   } else {
    card.classList.add('order-ready');
-   card.append(heading, btn('เปิดแอป ›', () => order.opened ? run(() => open(order)) : showCode(order)));
+   card.append(heading, btn('เปิดแอป ›', () => beam||order.opened ? run(() => open(order)) : showCode(order)));
    ready.append(card);
   }
  }
@@ -96,6 +99,7 @@ async function reload(){
  el('ready-group').hidden = !ready.childElementCount;
  msg(orders.length?(admin?'รายการออเดอร์ล่าสุด':'รายการของบัญชี LINE นี้'):(admin?'ยังไม่มีออเดอร์':'ยังไม่มีแอปที่ซื้อในบัญชีนี้'));
  if(!admin)el('buy').hidden=false;
+ if(beam&&!admin){const refresh=el('action');refresh.textContent='อัปเดตสถานะการชำระ';refresh.onclick=()=>run(reload);refresh.hidden=false;}
 }
 async function connect(){
  try{
@@ -109,10 +113,12 @@ async function connect(){
   }
   if(liff.isInClient())el('open-line').hidden=true;
   await reload();
+  const selected=query.get('buy');if(!admin&&mode==='developing'&&beam&&Object.hasOwn(APPS,selected)){el('product').value=selected;el('buy').open=true;}
   try{if(!liff.isInClient())return;const p=await liff.getProfile();el('name').textContent=p.displayName||'บัญชี LINE';el('profile').hidden=false;const u=p.pictureUrl?new URL(p.pictureUrl):null;if(u?.protocol==='https:'&&['profile.line-scdn.net','profile.line-apps.com'].includes(u.hostname)){el('avatar').hidden=false;el('avatar').src=u.href;}}catch{}
  }catch(e){report(e)}
 }
 for(const [id,title] of Object.entries(APPS)){const o=node('option',title);o.value=id;el('product').append(o);}
+window.addEventListener('pageshow',()=>{if(liff?.isLoggedIn())run(reload)});
 el('order-button').onclick=()=>run(async()=>{const app=el('product').value;if(!app){msg('เลือกแอปก่อนสร้างออเดอร์');return}const {order,test}=await call('create',{app});await reload();if(order.status==='PENDING')showPending(order,test);});
 el('avatar').onerror=()=>{el('avatar').hidden=true};
 if (Object.hasOwn(ids,mode)){
